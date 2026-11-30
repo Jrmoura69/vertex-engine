@@ -27,9 +27,12 @@ if(MSVC AND VERTEX_STATIC_MSVC_RUNTIME)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+# Android: o Gradle escolhe onde ficam as .so (e as coloca no APK de la).
+if(NOT ANDROID)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+endif()
 
 # ------------------------------------------------------------------
 # SDL3
@@ -123,6 +126,12 @@ target_include_directories(VertexImGui SYSTEM PUBLIC
 )
 
 target_link_libraries(VertexImGui PUBLIC SDL3::SDL3 ${CMAKE_DL_LIBS})
+
+# Android/iOS: o backend OpenGL do ImGui fala OpenGL ES 3 direto (sem libGL).
+if(ANDROID)
+    target_compile_definitions(VertexImGui PUBLIC IMGUI_IMPL_OPENGL_ES3)
+    target_link_libraries(VertexImGui PUBLIC GLESv3)
+endif()
 
 if(MSVC)
     target_compile_options(VertexImGui PRIVATE /W0 /utf-8)
@@ -235,6 +244,12 @@ list(FILTER VERTEX_SOURCES EXCLUDE REGEX "Engine/Core/main\\.cpp$")
 # para gerar o SPIR-V. Sem ele, so o OpenGL e compilado.
 # ------------------------------------------------------------------
 option(VERTEX_VULKAN "Compila o backend Vulkan da RHI" ON)
+
+# Android (por enquanto): so OpenGL ES 3.0, e nada dos executaveis de PC.
+if(ANDROID)
+    set(VERTEX_VULKAN OFF)
+    set(VERTEX_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+endif()
 
 if(VERTEX_VULKAN)
     find_program(VERTEX_GLSLANG NAMES glslangValidator glslang HINTS "$ENV{VULKAN_SDK}/bin" "$ENV{VULKAN_SDK}/Bin")
@@ -422,6 +437,16 @@ if(MSVC)
     target_compile_options(VertexEditorLib PRIVATE /W4 /utf-8 /permissive-)
 else()
     target_compile_options(VertexEditorLib PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+# ------------------------------------------------------------------
+# Android: o editor e a biblioteca libmain.so que o app Java (SDLActivity)
+# carrega. O projeto Gradle fica em android/ (veja docs/Android.md).
+# ------------------------------------------------------------------
+if(ANDROID)
+    add_library(main SHARED Editor/main.cpp)
+    target_link_libraries(main PRIVATE VertexEditorLib android log)
+    return()
 endif()
 
 add_executable(Vertex_Editor Editor/main.cpp)

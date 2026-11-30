@@ -2,6 +2,7 @@
 // janela "Exportar jogo".
 
 #include "EditorApp.h"
+#include "Core/FileSystem.h"
 
 #include "EditorPaths.h"
 
@@ -194,7 +195,7 @@ namespace VertexEditor
         exportOptions.projectRoot = project.root;
         exportOptions.outputFolder = project.ToAbsolute(folder);
 
-        const char* base = SDL_GetBasePath();
+        const char* base = Vertex::FileSystem::BasePath();
         exportOptions.engineFolder = base ? base : "";
 
         exportOptions.manifest = project.game;

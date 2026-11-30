@@ -9,6 +9,7 @@
 // Espera a cena inicial de um projeto novo (objetos "Chao" e "Cubo").
 
 #include "EditorApp.h"
+#include "Core/FileSystem.h"
 #include "Renderer/SkyModel.h"
 #include "Scripting/Reactions.h"
 #include "EditorTheme.h"
@@ -2298,7 +2299,7 @@ namespace VertexEditor
                 // Tudo o que a cena usa veio junto (nada faltando).
                 ExportOptions options;
                 options.projectRoot = created.root;
-                const char* base = SDL_GetBasePath();
+                const char* base = Vertex::FileSystem::BasePath();
                 options.engineFolder = base ? base : "";
                 std::vector<std::string> missing;
                 if (ok) CollectGameFiles(options, missing);

@@ -12,6 +12,7 @@
 //   --vulkan / --gl      forca o backend (sem isso: Vulkan se der, senao OpenGL)
 
 #include "Core/AssetPack.h"
+#include "Core/FileSystem.h"
 #include "Core/Engine.h"
 #include "Core/GameManifest.h"
 
@@ -126,7 +127,7 @@ int main(int argc, char* argv[])
 
     if (gameFolder.empty())
     {
-        const char* base = SDL_GetBasePath();
+        const char* base = Vertex::FileSystem::BasePath();
         gameFolder = base ? base : ".";
     }
 

@@ -67,7 +67,7 @@ namespace VertexEditor
         // Pasta Assets/Mechanics da engine (ao lado do editor, ou acima dele).
         fs::path EngineMechanicsFolder()
         {
-            const char* base = SDL_GetBasePath();
+            const char* base = Vertex::FileSystem::BasePath();
             std::string prefix = base ? base : "";
             std::error_code error;
 

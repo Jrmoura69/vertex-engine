@@ -38,6 +38,12 @@ namespace Vertex
         // "Arquivos de Programas", e no celular.
         std::string UserDataPath(const std::string& fileName);
 
+        // Pasta da engine (Shaders/, Assets/, docs/). E a do executavel
+        // (SDL_GetBasePath), menos no Android: la os arquivos ficam dentro
+        // do APK e sao copiados para a memoria do app (Platform/AndroidFiles).
+        const char* BasePath();
+        void SetBasePath(const std::string& path);
+
         bool Exists(const std::string& path);
 
         bool ReadTextFile(const std::string& path, std::string& outContent);

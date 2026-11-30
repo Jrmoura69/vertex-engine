@@ -179,7 +179,14 @@ namespace VertexEditor
         add("file.import", "Importar arquivos...", "Arquivo", "assets", VxIcon::Import, "Ctrl+I",
             [this]() { ShowFileDialog(DialogKind::ImportAssets); }, hasProject);
         add("file.gameSettings", "Configurações do jogo...", "Arquivo", "jogo", VxIcon::Gear, "", [this]() { showGameSettings = true; }, hasProject);
-        add("file.export", "Exportar jogo...", "Arquivo", "jogo", VxIcon::Build, "Ctrl+B", [this]() { showExport = true; }, hasProject);
+        add("file.export", "Exportar jogo...", "Arquivo", "jogo", VxIcon::Build, "Ctrl+B", [this]()
+        {
+#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
+            Notify("Exportar pelo celular chega na próxima etapa. Por enquanto, exporte pelo PC.", VxNotifyKind::Info);
+#else
+            showExport = true;
+#endif
+        }, hasProject);
         add("file.startScene", "Usar como cena inicial do jogo", "Arquivo", "jogo", VxIcon::Star, "",
             [this]()
             {

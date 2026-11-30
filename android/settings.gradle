@@ -1,0 +1,19 @@
+// App Android do Vertex Editor (etapa 3 da versao mobile).
+// O C++ (engine + editor) e o CMakeLists.txt da raiz; o Java e o SDLActivity
+// do SDL 3.4.16 (External/SDL3-3.4.16/android-project) com o VertexActivity.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "VertexEditorAndroid"
+include ':app'

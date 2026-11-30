@@ -8,6 +8,7 @@
 #include "EditorPicking.h"
 
 #include "Core/FileSystem.h"
+#include "Platform/AndroidFiles.h"
 #include "Scenes/SceneSerializer.h"
 #include "Scenes/Prefabs.h"
 #include "Core/Profiler.h"
@@ -154,6 +155,7 @@ namespace VertexEditor
             SDL_free(pref);
         }
 
+        const bool firstRun = !std::filesystem::exists(ToPath(prefPath + "editor.json"));
         settings.Load(prefPath + "editor.json");
 
         SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
@@ -188,6 +190,17 @@ namespace VertexEditor
         }
 
         renderer.SetVSync(options.vsync);
+
+#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
+        // Celular: na primeira vez, o tamanho da interface segue a densidade da tela.
+        if (firstRun)
+        {
+            const float density = SDL_GetWindowDisplayScale(window);
+            settings.uiScale = std::clamp(density > 0.0f ? density : 2.0f, 1.0f, 4.0f);
+        }
+#else
+        (void)firstRun;
+#endif
 
         // Logo da Vertex na janela e na barra de tarefas.
         if (SDL_Surface* icon = IMG_Load(Vertex::FileSystem::ResolvePath("Assets/Branding/vertex_icon.png").c_str()))
@@ -282,6 +295,12 @@ namespace VertexEditor
         }
         CopyToBuffer(newProjectParent, sizeof(newProjectParent),
                      FromPath(ToPath(documents ? documents : ".") / "Vertex Projetos"));
+
+        // Android: projetos na pasta do app (o usuario ve em Android/data/com.vertex.editor/files).
+        if (const std::string phone = Vertex::Android::ProjectsFolder(); !phone.empty())
+        {
+            CopyToBuffer(newProjectParent, sizeof(newProjectParent), phone);
+        }
         CopyToBuffer(newProjectName, sizeof(newProjectName), "MeuJogo");
 
         running = true;
@@ -997,7 +1016,7 @@ namespace VertexEditor
         }
 
         const ProjectTemplate& chosen = templates[templateIndex];
-        const char* base = SDL_GetBasePath();
+        const char* base = Vertex::FileSystem::BasePath();
         const fs::path engine = ToPath(base ? base : "");
         const fs::path root = ToPath(created.root);
         std::error_code fsError;
@@ -1411,6 +1430,12 @@ namespace VertexEditor
             return;
         }
 
+#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
+        // No celular nao ha "outra janela": o Play do editor ja roda o jogo.
+        Notify("No celular use o Play (▶). Testar em janela separada é só no PC.", VxNotifyKind::Info);
+        return;
+#endif
+
         // Grava a cena como esta agora (mesmo sem salvar) num arquivo a parte.
         const std::string testScene = project.root + "/.vertex/teste_do_editor.vscene";
         std::error_code error;
@@ -1436,7 +1461,7 @@ namespace VertexEditor
             return;
         }
 
-        const char* base = SDL_GetBasePath();
+        const char* base = Vertex::FileSystem::BasePath();
 #if defined(_WIN32)
         const std::string game = std::string(base ? base : "") + "Vertex_Engine.exe";
 #else

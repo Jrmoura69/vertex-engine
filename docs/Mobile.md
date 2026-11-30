@@ -6,7 +6,7 @@ O objetivo é criar jogos no celular, sem PC, no estilo do Godot. O trabalho est
 |---|---|---|
 | 1 | OpenGL ES 3.0, a API gráfica de todo Android | **feita**: as 8 cenas saem idênticas ao OpenGL 3.3 ([RHI.md](RHI.md)) |
 | 2 | Editor no modo toque | **feita** (esta página) |
-| 3 | App Android do editor (APK) | a fazer |
+| 3 | App Android do editor (APK) | **em andamento**: o projeto do app está pronto (`android/`); o APK sai do GitHub Actions |
 | 4 | Jogos no celular: controles na tela e exportar | a fazer |
 | 5 | Testes em celulares de verdade e ajustes de desempenho | a fazer |
 

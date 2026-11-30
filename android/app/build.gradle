@@ -1,0 +1,95 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Raiz do repositorio (onde fica o CMakeLists.txt da engine).
+def vertexRoot = file('../..')
+def vertexVersion = '0.9.0'
+
+android {
+    namespace 'com.vertex.editor'
+    compileSdk 35
+    ndkVersion '28.2.13676358'
+
+    defaultConfig {
+        applicationId 'com.vertex.editor'
+        minSdk 24                 // Android 7.0 (OpenGL ES 3.0 garantido)
+        targetSdk 35
+        versionCode 1
+        versionName vertexVersion
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_shared', '-DVERTEX_VULKAN=OFF', '-DVERTEX_BUILD_TESTS=OFF'
+                targets 'main'
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path "${vertexRoot}/CMakeLists.txt"
+            if (System.getenv('VERTEX_ANDROID_CMAKE')) {
+                version System.getenv('VERTEX_ANDROID_CMAKE')
+            }
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += ["${vertexRoot}/External/SDL3-3.4.16/android-project/app/src/main/java"]
+            assets.srcDirs += [layout.buildDirectory.dir('vertexAssets').get().asFile]
+        }
+    }
+
+    // Copia tudo (o padrao ignora pastas que comecam com "_" e arquivos com ".").
+    androidResources {
+        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Assinado com a chave de depuracao: instalavel direto (nao serve para a Play Store).
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+// Arquivos da engine dentro do APK (assets/): Shaders, Assets e docs, mais a
+// lista vertex_files.txt que o app usa para copia-los na primeira abertura
+// (Engine/Platform/AndroidFiles.cpp).
+def vertexAssetsDir = layout.buildDirectory.dir('vertexAssets')
+
+tasks.register('vertexAssets', Sync) {
+    from("${vertexRoot}/Shaders") { into 'Shaders' }
+    from("${vertexRoot}/Assets") { into 'Assets' }
+    from("${vertexRoot}/docs") { into 'docs' }
+    into vertexAssetsDir
+    doLast {
+        def root = vertexAssetsDir.get().asFile
+        def files = []
+        root.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+            def rel = root.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+            if (rel != 'vertex_files.txt') files << rel
+        }
+        files.sort()
+        long size = files.sum(0L) { new File(root, it).length() }
+        def stamp = "${vertexVersion}-${files.size()}-${size}-${System.currentTimeMillis()}"
+        new File(root, 'vertex_files.txt').text = ([stamp] + files).join('\n') + '\n'
+        println "Vertex: ${files.size()} arquivos da engine no APK (${(size / 1048576).round(1)} MB)"
+    }
+}
+
+tasks.named('preBuild') { dependsOn 'vertexAssets' }

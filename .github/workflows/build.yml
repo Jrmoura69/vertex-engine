@@ -134,10 +134,47 @@ jobs:
           name: VertexTesteAndroid-apk
           path: Tools/android/teste-minimo/app/build/outputs/apk/debug/app-debug.apk
 
+  android-editor:
+    name: Android (APK do Vertex Editor)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Pacotes do Android SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null
+          "$SDKM" --install "platform-tools" "build-tools;35.0.0" "platforms;android-35" "ndk;28.2.13676358"
+          CMAKE_PKG=$("$SDKM" --list 2>/dev/null | grep -oE 'cmake;[0-9]+\.[0-9]+\.[0-9]+' | sort -uV | tail -1)
+          "$SDKM" --install "$CMAKE_PKG"
+          echo "VERTEX_ANDROID_CMAKE=${CMAKE_PKG#cmake;}" >> "$GITHUB_ENV"
+
+      - name: Compilar o APK do editor (engine + editor em C++ para arm64-v8a)
+        working-directory: android
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew --no-daemon assembleRelease
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -f "$APK"
+          unzip -l "$APK" | grep -E "lib/arm64-v8a/lib(main|SDL3|SDL3_image|c\+\+_shared)\.so"
+          unzip -l "$APK" | grep -c "assets/" 
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
+          ls -la "$APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VertexEditor-Android-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+
   release:
     name: Publicar na pagina de Releases
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, windows]
+    needs: [linux, windows, android-editor]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

@@ -15,6 +15,50 @@
 
 #include "EditorApp.h"
 #include "Core/Version.h"
+#include "Platform/AndroidFiles.h"
+
+#if defined(__ANDROID__)
+// Android: o SDL chama SDL_main (de dentro do app Java SDLActivity).
+#include <SDL3/SDL_main.h>
+#include <android/log.h>
+#include <streambuf>
+
+namespace
+{
+    // std::cout / std::cerr vao para o logcat ("adb logcat -s Vertex").
+    class LogcatBuffer : public std::streambuf
+    {
+    public:
+        explicit LogcatBuffer(int priority) : priority(priority) {}
+
+    protected:
+        int overflow(int c) override
+        {
+            if (c == traits_type::eof()) return 0;
+            if (c == '\n') { flushLine(); return c; }
+            line += static_cast<char>(c);
+            return c;
+        }
+
+        int sync() override
+        {
+            flushLine();
+            return 0;
+        }
+
+    private:
+        void flushLine()
+        {
+            if (line.empty()) return;
+            __android_log_write(priority, "Vertex", line.c_str());
+            line.clear();
+        }
+
+        int priority;
+        std::string line;
+    };
+}
+#endif
 
 #include <cstdio>
 #include <cstdlib>
@@ -126,6 +170,22 @@ int main(int argc, char* argv[])
         {
             std::cerr << "Opcao desconhecida: " << argument << "\n";
         }
+    }
+
+#if defined(__ANDROID__)
+    static LogcatBuffer logOut(ANDROID_LOG_INFO);
+    static LogcatBuffer logErr(ANDROID_LOG_WARN);
+    std::cout.rdbuf(&logOut);
+    std::cerr.rdbuf(&logErr);
+#endif
+
+    // Android: copia Shaders/Assets/docs de dentro do APK na primeira vez.
+    std::string filesError;
+    if (!Vertex::Android::PrepareEngineFiles(filesError))
+    {
+        std::cerr << "Erro ao preparar os arquivos da engine: " << filesError << "\n";
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Vertex Editor", ("Erro ao preparar os arquivos da engine:\n" + filesError).c_str(), nullptr);
+        return 1;
     }
 
     VertexEditor::EditorApp editor;

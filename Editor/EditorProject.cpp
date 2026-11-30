@@ -1,4 +1,5 @@
 #include "EditorProject.h"
+#include "Core/FileSystem.h"
 #include "EditorPaths.h"
 
 #include "Scenes/Scene.h"
@@ -248,7 +249,7 @@ namespace VertexEditor
 
         // Scripts de exemplo da engine (jogador, camera, inimigo, moeda,
         // porta, menu) para o projeto ja comecar com eles.
-        if (const char* base = SDL_GetBasePath())
+        if (const char* base = Vertex::FileSystem::BasePath())
         {
             const fs::path examples = ToPath(base) / "Assets" / "Scripts";
 

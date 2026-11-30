@@ -11,6 +11,26 @@ namespace Vertex
 {
     namespace FileSystem
     {
+        namespace
+        {
+            std::string& BasePathOverride()
+            {
+                static std::string path;
+                return path;
+            }
+        }
+
+        const char* BasePath()
+        {
+            const std::string& custom = BasePathOverride();
+            return custom.empty() ? SDL_GetBasePath() : custom.c_str();
+        }
+
+        void SetBasePath(const std::string& path)
+        {
+            BasePathOverride() = path.empty() || path.back() == '/' ? path : path + "/";
+        }
+
         bool Exists(const std::string& path)
         {
             std::ifstream file(path, std::ios::binary);
@@ -24,7 +44,7 @@ namespace Vertex
                 return relativePath;
             }
 
-            const char* basePath = SDL_GetBasePath(); // termina com '/' ou '\'
+            const char* basePath = BasePath(); // termina com '/' ou '\'
 
             if (basePath)
             {
@@ -111,7 +131,7 @@ namespace Vertex
             const bool absolute =
                 path[0] == '/' || path[0] == '\\' || (path.size() > 1 && path[1] == ':');
 
-            const char* basePath = SDL_GetBasePath();
+            const char* basePath = BasePath();
 
             return (absolute || !basePath) ? path : std::string(basePath) + path;
         }
@@ -120,7 +140,7 @@ namespace Vertex
         {
             static const std::string folder = []()
             {
-                const char* base = SDL_GetBasePath();
+                const char* base = BasePath();
 
                 if (base)
                 {
