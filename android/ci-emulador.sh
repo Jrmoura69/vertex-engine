@@ -28,6 +28,22 @@ echo "===== TELA PNG BASE64 FIM ====="
 adb logcat -d -v threadtime > "$OUT/logcat.txt"
 adb shell dumpsys activity exit-info com.vertex.editor > "$OUT/exit-info.txt" 2>&1 || true
 
+# Segunda parte: abre o editor direto num projeto novo (pasta vazia vira projeto).
+adb shell am force-stop com.vertex.editor
+adb shell run-as com.vertex.editor mkdir -p files/ProjetoCI
+adb logcat -c
+adb shell am start -W -n com.vertex.editor/.VertexActivity --es vertex_args "/data/user/0/com.vertex.editor/files/ProjetoCI"
+sleep 45
+adb exec-out screencap -p > "$OUT/editor.png" || true
+adb logcat -d -v threadtime > "$OUT/logcat-editor.txt"
+echo "===== EDITOR PNG BASE64 INICIO ====="
+base64 -w 0 "$OUT/editor.png" || true
+echo
+echo "===== EDITOR PNG BASE64 FIM ====="
+echo "===== Vertex (editor) ====="
+grep -E " (Vertex|AndroidRuntime|DEBUG)\b|FATAL|signal [0-9]+" "$OUT/logcat-editor.txt" | tail -n 80
+cat "$OUT/logcat-editor.txt" >> "$OUT/logcat.txt"
+
 echo "===== Vertex / SDL / falhas ====="
 grep -E " (Vertex|SDL|SDL/APP|SDL/ERROR|AndroidRuntime|DEBUG|libc|linker|System.err)\b|FATAL|UnsatisfiedLinkError|signal [0-9]+" "$OUT/logcat.txt" | tail -n 250
 echo "===== exit-info ====="
