@@ -2337,7 +2337,7 @@ int main(){
     CHECK(UIFormat("Pontos: {pontos}", bind) == "Pontos: 42" && UIFormat("{nome} {tempo}s", bind) == "Leo 3.2s" && UIFormat("{x} {", bind) == "? {" && UIFormat("sem chave", bind) == "sem chave");
 
     // no jogo: tela no objeto, texto/barra com valores, botoes fazem as acoes
-    const std::string dir = (fs::temp_directory_path() / "vertex_ui_teste").string();
+    const std::string dir = (fs::temp_directory_path() / "vertex_ui_teste").generic_string();   // "/" tambem no Windows (o caminho vai dentro de texto Lua)
     fs::create_directories(dir);
     UILayout menu; UIElement fechar = c; fechar.name = "Fechar"; fechar.action = UIAction::CloseScreen; fechar.anchor = UIAnchor::TopLeft; fechar.x = 0; fechar.y = 0; fechar.width = 100; fechar.height = 50;
     UIElement aviso = c; aviso.name = "Avisar"; aviso.action = UIAction::Event; aviso.anchor = UIAnchor::TopLeft; aviso.x = 200; aviso.y = 0; aviso.width = 100; aviso.height = 50;
