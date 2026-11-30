@@ -448,7 +448,9 @@ namespace VertexEditor
                         const auto written = fs::last_write_time(file, error);
                         if (!error)
                         {
-                            const auto sys = std::chrono::clock_cast<std::chrono::system_clock>(written);
+                            // (sem clock_cast: o libc++ do Android ainda nao tem)
+                            const auto sys = std::chrono::system_clock::now() +
+                                             std::chrono::duration_cast<std::chrono::system_clock::duration>(written - fs::file_time_type::clock::now());
                             const long long ago = std::chrono::duration_cast<std::chrono::seconds>(now - sys).count();
                             when = HubRelativeTime(std::max(0LL, ago), std::chrono::duration_cast<std::chrono::seconds>(sys.time_since_epoch()).count());
                         }
