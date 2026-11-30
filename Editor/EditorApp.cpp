@@ -192,6 +192,9 @@ namespace VertexEditor
         renderer.SetVSync(options.vsync);
 
 #if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
+        // Celular: tela cheia (some a barra de status e a de navegacao do sistema).
+        SDL_SetWindowFullscreen(window, true);
+
         // Celular: na primeira vez, o tamanho da interface segue a densidade da tela.
         if (firstRun)
         {
@@ -480,6 +483,7 @@ namespace VertexEditor
 
             frameDelta = deltaTime;
             ui.BeginFrame();
+            ApplySafeArea();
 
             // Sem projeto (ou com o Hub aberto) so a tela inicial aparece:
             // nada do editor por tras dela.
@@ -541,6 +545,13 @@ namespace VertexEditor
 
         while (SDL_PollEvent(&event))
         {
+            // Botao "voltar" do Android: fecha o menu/janela aberta, para o Play.
+            if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_AC_BACK && !event.key.repeat)
+            {
+                HandleBackButton();
+                continue;
+            }
+
             ui.ProcessEvent(event);
             RouteGameEvent(event);
 
@@ -667,8 +678,12 @@ namespace VertexEditor
 #ifndef VERTEX_VERSION
 #define VERTEX_VERSION "dev"
 #endif
-                ImGui::TextDisabled("Vertex Engine v%s · Developer Build", VERTEX_VERSION);
-                ImGui::SameLine(0.0f, 20.0f);
+                const bool phone = PhoneLayout();
+                if (!phone)
+                {
+                    ImGui::TextDisabled("Vertex Engine v%s · Developer Build", VERTEX_VERSION);
+                    ImGui::SameLine(0.0f, 20.0f);
+                }
 
                 const bool playing = IsPlaying();
                 const bool paused = playState == PlayState::Paused;
@@ -702,9 +717,12 @@ namespace VertexEditor
                 const int errors = console.GetCount(EditorConsole::Level::Error);
 
                 char numbers[200];
-                std::snprintf(numbers, sizeof(numbers), "%zu objetos   %d desenhados   %d fora da câmera   %d draw calls   Projeto: %s",
-                              scene.GetGameObjectCount(), sceneObjectsDrawn, sceneObjectsCulled, sceneDrawCalls,
-                              project.IsOpen() ? project.name.c_str() : "-");
+                if (phone)
+                    std::snprintf(numbers, sizeof(numbers), "%zu objetos", scene.GetGameObjectCount());
+                else
+                    std::snprintf(numbers, sizeof(numbers), "%zu objetos   %d desenhados   %d fora da câmera   %d draw calls   Projeto: %s",
+                                  scene.GetGameObjectCount(), sceneObjectsDrawn, sceneObjectsCulled, sceneDrawCalls,
+                                  project.IsOpen() ? project.name.c_str() : "-");
                 char warnText[16];
                 char errorText[16];
                 std::snprintf(warnText, sizeof(warnText), "%d", warnings);

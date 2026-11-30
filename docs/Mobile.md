@@ -36,6 +36,15 @@ O objetivo é criar jogos no celular, sem PC, no estilo do Godot. O trabalho est
 
 Uma barra de botões grandes fica no canto da cena: **Focar**, **Duplicar**, **Apagar**, **Desfazer** e **Menu**.
 
+**No celular (app Android):**
+- Abre sempre deitado (nas duas direções) e em tela cheia, sem as barras do sistema.
+- Nada fica embaixo do entalhe da câmera nem dos cantos arredondados (área segura do Android).
+- O botão "voltar" do Android fecha o menu ou a janela aberta e para o Play. Ele não fecha o app sem querer.
+- Uma linha só no topo: **Menu**, Desfazer, Refazer, Salvar, Criar, Play, Pausar, **⋯** e o nome da cena.
+- A cena ocupa todo o espaço da esquerda (sem a aba "Viewport").
+- No canto de cima da cena, uma coluna com mover, girar, escalar, eixos do mundo/objeto, encaixe e grade. No canto de baixo, Focar, Duplicar, Apagar, Desfazer e Menu.
+- À direita, os painéis em abas, com o nome inteiro. As que não cabem ficam acessíveis pelas setas da barra de abas, e as listas rolam com o dedo.
+
 **Tela pequena (celular):**
 - **Em pé:** a cena em cima e, embaixo, um painel por vez em abas (Hierarquia, Inspetor, Navegador, Console e as ferramentas).
 - **Deitado:** a cena à esquerda e as abas à direita.

@@ -216,6 +216,13 @@ int main(int argc, char* argv[])
     std::cout << "Vertex Editor " << Vertex::EngineVersion << " (Android) abrindo\n";
 #endif
 
+#if defined(__ANDROID__)
+    // Celular deitado (as duas direcoes), e o botao "voltar" fica com o
+    // editor (fecha menus, para o Play) em vez de fechar o app.
+    SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
+    SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
+#endif
+
     // Android: copia Shaders/Assets/docs de dentro do APK na primeira vez.
     std::string filesError;
     if (!Vertex::Android::PrepareEngineFiles(filesError))

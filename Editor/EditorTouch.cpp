@@ -50,6 +50,72 @@ namespace VertexEditor
         return size.y > size.x || size.x / scale < 1000.0f || size.y / scale < 600.0f;
     }
 
+    void EditorApp::ApplySafeArea()
+    {
+        // A area segura (sem entalhe da camera, cantos arredondados e barras
+        // do sistema) vira margem da area de trabalho do ImGui: menus, barras
+        // e paineis ficam dentro dela. No PC e a janela inteira (margem 0).
+        SDL_Rect safe{};
+        int width = 0;
+        int height = 0;
+        if (!SDL_GetWindowSafeArea(window, &safe) || !SDL_GetWindowSize(window, &width, &height) || safe.w <= 0 || safe.h <= 0)
+        {
+            return;
+        }
+
+        const float left = static_cast<float>(safe.x);
+        const float top = static_cast<float>(safe.y);
+        const float right = static_cast<float>(width - (safe.x + safe.w));
+        const float bottom = static_cast<float>(height - (safe.y + safe.h));
+
+        if (left <= 0.0f && top <= 0.0f && right <= 0.0f && bottom <= 0.0f)
+        {
+            return;
+        }
+
+        ImGuiViewportP* viewport = static_cast<ImGuiViewportP*>(ImGui::GetMainViewport());
+        viewport->BuildWorkInsetMin.x += left;
+        viewport->BuildWorkInsetMin.y += top;
+        viewport->BuildWorkInsetMax.x += right;
+        viewport->BuildWorkInsetMax.y += bottom;
+
+        // Ja vale neste quadro tambem (sem pular no primeiro).
+        viewport->WorkInsetMin = ImMax(viewport->WorkInsetMin, ImVec2(left, top));
+        viewport->WorkInsetMax = ImMax(viewport->WorkInsetMax, ImVec2(right, bottom));
+        viewport->UpdateWorkRect();
+    }
+
+    void EditorApp::HandleBackButton()
+    {
+        ImGuiIO& io = ImGui::GetIO();
+
+        if (ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel))
+        {
+            io.AddKeyEvent(ImGuiKey_Escape, true);   // fecha o menu/janela como o Esc
+            io.AddKeyEvent(ImGuiKey_Escape, false);
+        }
+        else if (showGuide)
+        {
+            showGuide = false;
+        }
+        else if (showPreferences)
+        {
+            showPreferences = false;
+        }
+        else if (IsPlaying())
+        {
+            StopPlay();
+        }
+        else if (hubVisible && project.IsOpen())
+        {
+            hubVisible = false;
+        }
+        else
+        {
+            Notify("Para sair: Menu > Arquivo > Sair (o trabalho fica salvo automaticamente).", VxNotifyKind::Info);
+        }
+    }
+
     void EditorApp::HandleTouchEvent(const SDL_Event& event)
     {
         if (event.tfinger.touchID == SDL_MOUSE_TOUCHID)
@@ -80,7 +146,8 @@ namespace VertexEditor
             if (touch.Fingers() == 0)
             {
                 const bool inView = x >= viewX && x < viewX + viewWidth && y >= viewY && y < viewY + viewHeight;
-                const bool onBar = x >= touchBarRect[0] && x < touchBarRect[2] && y >= touchBarRect[1] && y < touchBarRect[3];
+                const bool onBar = (x >= touchBarRect[0] && x < touchBarRect[2] && y >= touchBarRect[1] && y < touchBarRect[3]) ||
+                                   (x >= gizmoBarRect[0] && x < gizmoBarRect[2] && y >= gizmoBarRect[1] && y < gizmoBarRect[3]);
                 const bool popup = ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
                 touchStartedInView = inView && !onBar && !popup && !hubScreen;
                 touchSuppressClick = false;
@@ -240,6 +307,7 @@ namespace VertexEditor
     void EditorApp::DrawTouchBar()
     {
         touchBarRect[0] = touchBarRect[1] = touchBarRect[2] = touchBarRect[3] = 0.0f;
+        gizmoBarRect[0] = gizmoBarRect[1] = gizmoBarRect[2] = gizmoBarRect[3] = 0.0f;
 
         if (!touchUI || IsPlaying() || viewWidth < 120.0f || viewHeight < 120.0f || !showViewport)
         {
@@ -249,7 +317,10 @@ namespace VertexEditor
         const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings |
                                        ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoMove;
         const float margin = 10.0f;
-        ImGui::SetNextWindowPos(ImVec2(viewX + margin, viewY + viewHeight - margin), ImGuiCond_Always, ImVec2(0.0f, 1.0f));
+        const bool phone = PhoneLayout();
+        // Celular: so icones, no canto de baixo a direita (a coluna do gizmo fica em cima a esquerda).
+        if (phone) ImGui::SetNextWindowPos(ImVec2(viewX + viewWidth - margin, viewY + viewHeight - margin), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
+        else ImGui::SetNextWindowPos(ImVec2(viewX + margin, viewY + viewHeight - margin), ImGuiCond_Always, ImVec2(0.0f, 1.0f));
         ImGui::SetNextWindowBgAlpha(0.82f);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 10.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 8.0f));
@@ -268,9 +339,12 @@ namespace VertexEditor
                 return pressed;
             };
 
-            if (button("focar", VxIcon::Search, "Focar", hasSelection)) commands.Execute("edit.focus");
-            if (button("duplicar", VxIcon::Copy, "Duplicar", hasSelection)) commands.Execute("edit.duplicate");
-            if (button("apagar", VxIcon::Trash, "Apagar", hasSelection)) commands.Execute("edit.delete");
+            if (button("focar", VxIcon::Search, phone ? "##focarToque" : "Focar", hasSelection)) commands.Execute("edit.focus");
+            if (phone) ImGui::SetItemTooltip("Focar");
+            if (button("duplicar", VxIcon::Copy, phone ? "##duplicarToque" : "Duplicar", hasSelection)) commands.Execute("edit.duplicate");
+            if (phone) ImGui::SetItemTooltip("Duplicar");
+            if (button("apagar", VxIcon::Trash, phone ? "##apagarToque" : "Apagar", hasSelection)) commands.Execute("edit.delete");
+            if (phone) ImGui::SetItemTooltip("Apagar");
             if (button("desfazer", VxIcon::Undo, "##desfazerToque", undo.CanUndo())) commands.Execute("edit.undo");
             if (button("menu", VxIcon::List, "##menuToque", true)) openViewportMenu = true;
             ImGui::NewLine();
@@ -284,6 +358,49 @@ namespace VertexEditor
         }
 
         ImGui::End();
+
+        // Celular: a barra do viewport vira uma coluna no canto de cima:
+        // mover, girar, escalar, eixos do mundo/objeto, encaixe e grade.
+        if (phone)
+        {
+            ImGui::SetNextWindowPos(ImVec2(viewX + margin, viewY + margin), ImGuiCond_Always, ImVec2(0.0f, 0.0f));
+            ImGui::SetNextWindowBgAlpha(0.82f);
+
+            if (ImGui::Begin("##barraGizmo", nullptr, flags))
+            {
+                auto command = [&](const char* id)
+                {
+                    VxCommand* c = commands.Find(id);
+                    if (!c) return;
+                    if (VertexIconButton((std::string("##g_") + id).c_str(), static_cast<VxIcon>(c->icon), c->DisplayLabel().c_str(), c->IsChecked(), c->IsEnabled()))
+                    {
+                        commands.Execute(id);
+                    }
+                };
+
+                command("view.translate");
+                command("view.rotate");
+                command("view.scale");
+                ImGui::Separator();
+                const bool local = gizmo.GetSpace() == Vertex::TransformGizmo::Space::Local;
+                if (VertexIconButton("##g_espaco", local ? VxIcon::Local : VxIcon::Globe, local ? "Eixos do objeto (toque: mundo)" : "Eixos do mundo (toque: objeto)", local))
+                {
+                    gizmo.SetSpace(local ? Vertex::TransformGizmo::Space::World : Vertex::TransformGizmo::Space::Local);
+                }
+                command("view.snap");
+                command("view.grid");
+
+                const ImVec2 pos = ImGui::GetWindowPos();
+                const ImVec2 size = ImGui::GetWindowSize();
+                gizmoBarRect[0] = pos.x;
+                gizmoBarRect[1] = pos.y;
+                gizmoBarRect[2] = pos.x + size.x;
+                gizmoBarRect[3] = pos.y + size.y;
+            }
+
+            ImGui::End();
+        }
+
         ImGui::PopStyleVar(2);
     }
 }

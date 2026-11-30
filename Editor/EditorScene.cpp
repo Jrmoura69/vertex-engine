@@ -154,7 +154,11 @@ namespace VertexEditor
             return;
         }
 
-        DrawSceneToolbar();
+        // Celular: a barra do viewport vira uma coluna de botoes sobre a cena (DrawTouchBar).
+        if (!PhoneLayout())
+        {
+            DrawSceneToolbar();
+        }
 
         const ImVec2 position = ImGui::GetCursorScreenPos();
         const ImVec2 available = ImGui::GetContentRegionAvail();

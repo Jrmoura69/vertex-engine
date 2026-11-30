@@ -12,6 +12,7 @@
 #include "Core/FileSystem.h"
 
 #include <imgui.h>
+#include <imgui_internal.h>
 #include <SDL3/SDL.h>
 
 #include <algorithm>
@@ -544,9 +545,13 @@ namespace VertexEditor
 
         VertexMenuBar::DrawMenus(commands, { "Arquivo", "Editar", "Objeto", "Cena", "Viewport", "Ferramentas", "Janela", "Ajuda" }, extras, compact);
 
-        // Celular: o nome da cena no lugar do FPS.
+        // Celular: os botoes da barra principal aqui, e o nome da cena no fim.
         if (compact)
         {
+            ImGui::SameLine(0.0f, 12.0f);
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 6.0f));
+            DrawPhoneToolbar();
+            ImGui::PopStyleVar();
             const std::string name = scenePath.empty() ? std::string("Cena nova") : FromPath(ToPath(scenePath).stem());
             ImGui::TextDisabled("%s%s", name.c_str(), dirty ? " *" : "");
             ImGui::EndMainMenuBar();
@@ -565,61 +570,65 @@ namespace VertexEditor
         ImGui::PopStyleVar();
     }
 
+    // Celular deitado: menu + botoes numa linha so (sobra altura para a cena).
+    void EditorApp::DrawPhoneToolbar()
+    {
+        VertexToolbar::Command(commands, "edit.undo");
+        VertexToolbar::Command(commands, "edit.redo");
+        VertexToolbar::Command(commands, "file.save");
+
+        if (VertexToolbar::Button("##criar", VxIcon::Cube, "Criar objeto", false, project.IsOpen()))
+        {
+            VertexContextMenu::OpenPopup("criarObjetoBarra");
+        }
+        if (VertexContextMenu::BeginPopup("criarObjetoBarra"))
+        {
+            DrawCreateMenuItems(nullptr);
+            VertexContextMenu::End();
+        }
+        ImGui::SameLine();
+
+        VertexToolbar::Separator();
+        const bool playing = IsPlaying();
+        VertexToolbar::Command(commands, "scene.play", playing ? Theme::ErrorColor : Theme::PlayGreen);
+        if (VxCommand* play = commands.Find("scene.play")) play->icon = static_cast<int>(playing ? VxIcon::Stop : VxIcon::Play);
+        VertexToolbar::Command(commands, "scene.pause");
+        VertexToolbar::Separator();
+
+        if (VertexToolbar::Button("##mais", VxIcon::List, "Mais", false, true))
+        {
+            VertexContextMenu::OpenPopup("barraMais");
+        }
+        if (VertexContextMenu::BeginPopup("barraMais"))
+        {
+            for (const char* id : { "file.new", "file.open", "file.import", "scene.step", "scene.testGame", "file.export", "file.gameSettings", "edit.preferences" })
+            {
+                VertexMenuBar::CommandItem(commands, id);
+            }
+            ImGui::Separator();
+            for (const auto& tool : tools.All())
+            {
+                const bool enabled = project.IsOpen() && (tools.Active() == tool.get() || tool->CanActivate());
+                if (VertexContextMenu::Item(tool->Name(), static_cast<VxIcon>(tool->Icon()), nullptr, enabled, tools.Active() == tool.get())) commands.Execute(std::string("tools.") + tool->Id());
+            }
+            VertexContextMenu::End();
+        }
+    }
+
     void EditorApp::DrawMainToolbar()
     {
+        // Celular: os botoes ficam na mesma linha do menu (DrawPhoneToolbar).
+        if (PhoneLayout())
+        {
+            return;
+        }
+
         if (!VertexToolbar::BeginMain("##barraPrincipal"))
         {
             VertexToolbar::EndMain();
             return;
         }
 
-        // Celular: so o essencial; o resto no botao "mais".
-        if (PhoneLayout())
-        {
-            VertexToolbar::Command(commands, "edit.undo");
-            VertexToolbar::Command(commands, "edit.redo");
-            VertexToolbar::Command(commands, "file.save");
-
-            if (VertexToolbar::Button("##criar", VxIcon::Cube, "Criar objeto", false, project.IsOpen()))
-            {
-                VertexContextMenu::OpenPopup("criarObjetoBarra");
-            }
-            if (VertexContextMenu::BeginPopup("criarObjetoBarra"))
-            {
-                DrawCreateMenuItems(nullptr);
-                VertexContextMenu::End();
-            }
-            ImGui::SameLine();
-
-            VertexToolbar::Separator();
-            const bool playing = IsPlaying();
-            VertexToolbar::Command(commands, "scene.play", playing ? Theme::ErrorColor : Theme::PlayGreen);
-            if (VxCommand* play = commands.Find("scene.play")) play->icon = static_cast<int>(playing ? VxIcon::Stop : VxIcon::Play);
-            VertexToolbar::Command(commands, "scene.pause");
-            VertexToolbar::Separator();
-
-            if (VertexToolbar::Button("##mais", VxIcon::List, "Mais", false, true))
-            {
-                VertexContextMenu::OpenPopup("barraMais");
-            }
-            if (VertexContextMenu::BeginPopup("barraMais"))
-            {
-                for (const char* id : { "file.new", "file.open", "file.import", "scene.step", "scene.testGame", "file.export", "file.gameSettings", "edit.preferences" })
-                {
-                    VertexMenuBar::CommandItem(commands, id);
-                }
-                ImGui::Separator();
-                for (const auto& tool : tools.All())
-                {
-                    const bool enabled = project.IsOpen() && (tools.Active() == tool.get() || tool->CanActivate());
-                    if (VertexContextMenu::Item(tool->Name(), static_cast<VxIcon>(tool->Icon()), nullptr, enabled, tools.Active() == tool.get())) commands.Execute(std::string("tools.") + tool->Id());
-                }
-                VertexContextMenu::End();
-            }
-
-            VertexToolbar::EndMain();
-            return;
-        }
 
         VertexToolbar::Command(commands, "edit.undo");
         VertexToolbar::Command(commands, "edit.redo");
@@ -770,6 +779,26 @@ namespace VertexEditor
         }
 
         dockspace.Draw(panels, defaults);
+
+        // Celular: a cena sem a aba "Viewport" em cima (mais altura para ela).
+        if (const VertexPanel* scenePanel = panels.Find("SceneView"))
+        {
+            if (ImGuiWindow* window = ImGui::FindWindowByName(scenePanel->WindowName().c_str()); window && window->DockNode)
+            {
+                if (key != 0) window->DockNode->LocalFlags |= ImGuiDockNodeFlags_HiddenTabBar;
+                else window->DockNode->LocalFlags &= ~ImGuiDockNodeFlags_HiddenTabBar;
+            }
+        }
+
+        // Celular: sem o X do grupo de abas (fechar a Hierarquia sem querer).
+        if (const VertexPanel* hierarchyPanel = panels.Find("Hierarchy"))
+        {
+            if (ImGuiWindow* window = ImGui::FindWindowByName(hierarchyPanel->WindowName().c_str()); window && window->DockNode)
+            {
+                if (key != 0) window->DockNode->LocalFlags |= ImGuiDockNodeFlags_NoCloseButton;
+                else window->DockNode->LocalFlags &= ~ImGuiDockNodeFlags_NoCloseButton;
+            }
+        }
     }
 
     // =====================================================================

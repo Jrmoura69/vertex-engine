@@ -161,6 +161,7 @@ namespace VertexEditor
         int phoneTabFocus = 0;
         int touchRightClick = 0;                 // segurar fora da cena = botao direito (2 quadros)
         float touchBarRect[4] = {};              // onde ficou a barra de toque (x0, y0, x1, y1)
+        float gizmoBarRect[4] = {};              // celular: a coluna de botoes do gizmo
         void ToggleSelection(Vertex::GameObject* object);
         void AddToSelection(Vertex::GameObject* object);
         std::vector<Vertex::GameObject*> SelectedObjects();
@@ -265,7 +266,10 @@ namespace VertexEditor
         void UpdateTouchCamera(bool hovered);    // 1 dedo gira, 2 arrastam e dao zoom
         void ApplyTouchScroll();                 // arrastar o dedo rola as listas
         void DrawTouchBar();                     // botoes grandes sobre o viewport
+        void DrawPhoneToolbar();                 // celular: botoes da barra principal dentro do menu
         bool PhoneLayout() const;                // tela estreita ou em pe: um painel por vez
+        void ApplySafeArea();                    // celular: fora do entalhe/cantos arredondados
+        void HandleBackButton();                 // botao "voltar" do Android
         void FocusSelected();
         void RenderSceneView();
         void DrawLightProbeInspector(Vertex::GameObject& object);

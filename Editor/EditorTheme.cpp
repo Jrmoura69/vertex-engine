@@ -247,6 +247,7 @@ namespace VertexEditor
             else
             {
                 style.TouchExtraPadding = ImVec2(0.0f, 0.0f);
+
             }
 
             ImVec4* c = style.Colors;
@@ -369,6 +370,9 @@ namespace VertexEditor
 
             // Tamanho da interface (fonte e espacos juntos).
             style.ScaleAllSizes(current.scale);
+            // Modo toque: abas com o nome inteiro; as que nao cabem rolam (setas na
+            // barra de abas). Depois do ScaleAllSizes (FLT_MAX nao pode ser escalado).
+            style.TabMinWidthShrink = current.touch ? FLT_MAX : ImGuiStyle().TabMinWidthShrink * current.scale;
             style.FontScaleMain = current.scale;
 
             // Negrito para os titulos.
