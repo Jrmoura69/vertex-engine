@@ -229,6 +229,17 @@ int main(int argc, char* argv[])
 
     if (!editor.Initialize(options))
     {
+#if defined(__ANDROID__)
+        // Sem console no celular: mostra as ultimas mensagens na tela.
+        LogcatBuffer::Journal().flush();
+        std::ifstream journal(journalPath);
+        std::vector<std::string> lines;
+        for (std::string l; std::getline(journal, l);) lines.push_back(l);
+        std::string text = "O Vertex Editor nao conseguiu abrir:\n\n";
+        for (size_t i = lines.size() > 20 ? lines.size() - 20 : 0; i < lines.size(); ++i) text += lines[i] + "\n";
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Vertex Editor", text.c_str(), nullptr);
+        std::cout << "### iniciado (com erro, ja mostrado)\n";
+#endif
         editor.Shutdown();
         return 1;
     }

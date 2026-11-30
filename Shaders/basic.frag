@@ -98,10 +98,15 @@ uniform int   uLightShadows[MAX_LIGHTS];     // -1 sem sombra; 0-3 mapa de spot;
 uniform mat4        uSpotShadowMatrices[4];
 uniform sampler2D   uSpotShadow0;
 uniform sampler2D   uSpotShadow1;
+// Celulares com 16 texturas por shader (VERTEX_FEW_TEXTURES, definido pelo
+// backend OpenGL ES): sombra so nas 2 primeiras lanternas e nas 2 primeiras
+// faixas do sol; lampadas sem sombra.
+#ifndef VERTEX_FEW_TEXTURES
 uniform sampler2D   uSpotShadow2;
 uniform sampler2D   uSpotShadow3;
 uniform samplerCube uPointShadow0;
 uniform samplerCube uPointShadow1;
+#endif
 uniform float       uSpotShadowSize;
 
 // ============================================================
@@ -118,7 +123,9 @@ uniform mat4      uCascadeMatrices[3];
 uniform vec3      uCascadeSplits;    // distancia (m) onde cada faixa termina
 uniform vec3      uCascadeTexel;     // tamanho de um texel no mundo, por faixa
 uniform sampler2D uCascade1;
+#ifndef VERTEX_FEW_TEXTURES
 uniform sampler2D uCascade2;
+#endif
 
 // ============================================================
 // CEU (reflexos) E NEVOA
@@ -238,9 +245,13 @@ float GeometrySmith(float NdotV, float NdotL, float roughness)
 float SampleSpot(int slot, vec2 uv)
 {
     if (slot == 0) return texture(uSpotShadow0, uv).r;
+#ifdef VERTEX_FEW_TEXTURES
+    return slot == 1 ? texture(uSpotShadow1, uv).r : 1.0;
+#else
     if (slot == 1) return texture(uSpotShadow1, uv).r;
     if (slot == 2) return texture(uSpotShadow2, uv).r;
     return texture(uSpotShadow3, uv).r;
+#endif
 }
 
 float SpotShadow(int slot, vec3 N, vec3 L)
@@ -271,8 +282,12 @@ float SpotShadow(int slot, vec3 N, vec3 L)
 
 float SamplePoint(int slot, vec3 d)
 {
+#ifdef VERTEX_FEW_TEXTURES
+    return 1.0;
+#else
     if (slot == 0) return texture(uPointShadow0, d).r;
     return texture(uPointShadow1, d).r;
+#endif
 }
 
 float PointShadow(int slot, vec3 lightPosition, float range, vec3 N)
@@ -359,8 +374,12 @@ vec3 LocalLight(int i, vec3 N, vec3 V, vec3 albedo, float metallic, float roughn
 float SampleCascade(int index, vec2 uv)
 {
     if (index == 0) return texture(uShadowMap, uv).r;
+#ifdef VERTEX_FEW_TEXTURES
+    return index == 1 ? texture(uCascade1, uv).r : 1.0;
+#else
     if (index == 1) return texture(uCascade1, uv).r;
     return texture(uCascade2, uv).r;
+#endif
 }
 
 float CascadeShadow(vec3 N, vec3 L)

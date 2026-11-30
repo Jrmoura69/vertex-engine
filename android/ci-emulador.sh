@@ -20,6 +20,11 @@ for i in $(seq 1 18); do
 done
 
 adb exec-out screencap -p > "$OUT/tela.png" || true
+# A foto da tela tambem no log (base64), para ver sem baixar os artefatos.
+echo "===== TELA PNG BASE64 INICIO ====="
+base64 -w 0 "$OUT/tela.png" || true
+echo
+echo "===== TELA PNG BASE64 FIM ====="
 adb logcat -d -v threadtime > "$OUT/logcat.txt"
 adb shell dumpsys activity exit-info com.vertex.editor > "$OUT/exit-info.txt" 2>&1 || true
 
@@ -28,10 +33,15 @@ grep -E " (Vertex|SDL|SDL/APP|SDL/ERROR|AndroidRuntime|DEBUG|libc|linker|System.
 echo "===== exit-info ====="
 head -n 60 "$OUT/exit-info.txt"
 
-PID=$(adb shell pidof com.vertex.editor | tr -d '\r')
-if [ -z "$PID" ]; then
-    echo "RESULTADO: o app FECHOU"
-else
-    echo "RESULTADO: o app esta ABERTO (pid $PID)"
+# O processo Java pode continuar vivo depois do C++ terminar: o que vale e o
+# "Finished main function" do SDL (o editor saiu) ou uma queda.
+if grep -qE "Finished main function|FATAL|signal (6|11) " "$OUT/logcat.txt"; then
+    echo "RESULTADO: o editor FECHOU"
+    exit 1
 fi
-exit 0
+if grep -q "### iniciado" "$OUT/logcat.txt"; then
+    echo "RESULTADO: o editor ABRIU e continua rodando"
+    exit 0
+fi
+echo "RESULTADO: o editor nao terminou de abrir em 90 s"
+exit 1
