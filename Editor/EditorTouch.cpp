@@ -68,6 +68,15 @@ namespace VertexEditor
         const float right = static_cast<float>(width - (safe.x + safe.w));
         const float bottom = static_cast<float>(height - (safe.y + safe.h));
 
+        // Registro quando muda (celular: girar, entrar em tela cheia).
+        static SDL_Rect lastSafe{ -1, -1, -1, -1 };
+        if (safe.x != lastSafe.x || safe.y != lastSafe.y || safe.w != lastSafe.w || safe.h != lastSafe.h)
+        {
+            lastSafe = safe;
+            std::cout << "Tela: " << width << "x" << height << " pontos, area segura " << safe.x << "," << safe.y << " " << safe.w << "x" << safe.h
+                      << " (escala " << SDL_GetWindowDisplayScale(window) << ")\n";
+        }
+
         if (left <= 0.0f && top <= 0.0f && right <= 0.0f && bottom <= 0.0f)
         {
             return;
@@ -366,6 +375,13 @@ namespace VertexEditor
             ImGui::SetNextWindowPos(ImVec2(viewX + margin, viewY + margin), ImGuiCond_Always, ImVec2(0.0f, 0.0f));
             ImGui::SetNextWindowBgAlpha(0.82f);
 
+            // Tela baixa: a coluna nao cabe acima da barra de baixo; vira uma linha.
+            const ImGuiStyle& style = ImGui::GetStyle();
+            const float buttonStep = ImGui::GetFrameHeight() + style.ItemSpacing.y;
+            const float columnHeight = 6.0f * buttonStep + style.ItemSpacing.y * 2.0f + 16.0f;
+            const float barHeight = touchBarRect[3] > touchBarRect[1] ? touchBarRect[3] - touchBarRect[1] : buttonStep + 16.0f;
+            const bool row = viewHeight < columnHeight + barHeight + 3.0f * margin;
+
             if (ImGui::Begin("##barraGizmo", nullptr, flags))
             {
                 auto command = [&](const char* id)
@@ -376,19 +392,22 @@ namespace VertexEditor
                     {
                         commands.Execute(id);
                     }
+                    if (row) ImGui::SameLine();
                 };
 
                 command("view.translate");
                 command("view.rotate");
                 command("view.scale");
-                ImGui::Separator();
+                if (!row) ImGui::Separator();
                 const bool local = gizmo.GetSpace() == Vertex::TransformGizmo::Space::Local;
                 if (VertexIconButton("##g_espaco", local ? VxIcon::Local : VxIcon::Globe, local ? "Eixos do objeto (toque: mundo)" : "Eixos do mundo (toque: objeto)", local))
                 {
                     gizmo.SetSpace(local ? Vertex::TransformGizmo::Space::World : Vertex::TransformGizmo::Space::Local);
                 }
+                if (row) ImGui::SameLine();
                 command("view.snap");
                 command("view.grid");
+                if (row) ImGui::NewLine();
 
                 const ImVec2 pos = ImGui::GetWindowPos();
                 const ImVec2 size = ImGui::GetWindowSize();

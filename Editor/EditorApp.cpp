@@ -159,6 +159,9 @@ namespace VertexEditor
         settings.Load(prefPath + "editor.json");
 
         SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
+        flags |= SDL_WINDOW_FULLSCREEN;   // celular: tela cheia desde o comeco
+#endif
 
         // Abre maximizado (menos nos testes, que precisam de tamanho fixo).
         if (options.frames == 0 && !options.selfTest)
