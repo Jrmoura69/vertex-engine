@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Vertex Editor
+GenericName=Game Engine
+GenericName[pt_BR]=Editor de jogos
+Comment=Create 3D games with Vertex Engine
+Comment[pt_BR]=Crie jogos 3D com a Vertex Engine
+Exec=vertex-editor %f
+Icon=vertex-editor
+Terminal=false
+Categories=Development;IDE;Graphics;3DGraphics;
+Keywords=game;engine;3d;editor;jogo;
+StartupWMClass=Vertex_Editor
+StartupNotify=true

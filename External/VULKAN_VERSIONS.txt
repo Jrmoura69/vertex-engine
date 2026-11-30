@@ -1,0 +1,11 @@
+Dependencias do backend Vulkan (copiadas das tags oficiais, sem alteracao):
+
+Vulkan-Headers-1.4.363          KhronosGroup/Vulkan-Headers  tag vulkan-sdk-1.4.363.0  commit 6802bb4733b63ed5efd3adb308a6c885ef180ea1
+                                (so os cabecalhos C: include/vulkan/*.h e include/vk_video/*.h; Apache-2.0 OR MIT)
+volk-1.4.363                    zeux/volk                    tag vulkan-sdk-1.4.363.0  commit 54fc0d7a72887cbfc5b030d26897b2b40ac53fb8
+                                (carregador das funcoes Vulkan; MIT)
+VulkanMemoryAllocator-3.5.0     GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator  tag v3.5.0  commit 0f1a757da579831283413295cc7f3b47eb521c77
+                                (alocador de memoria da placa; MIT)
+
+O SDL3 tem uma copia propria e interna dos cabecalhos do Vulkan (src/video/khronos) que
+so ele usa; a engine usa estes.

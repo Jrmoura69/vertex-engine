@@ -1,0 +1,17 @@
+build/
+out/
+.vs/
+*.user
+CMakeSettings.json
+compile_commands.json
+screenshot*.png
+imgui_layout.ini
+quicksave.vscene
+vertex_settings.json
+.vertex/
+
+# Android (projeto de teste e app)
+.gradle/
+**/app/build/
+**/app/.cxx/
+local.properties

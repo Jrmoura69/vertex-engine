@@ -1,0 +1,146 @@
+// Vertex_Editor: o editor de cenas da Vertex Engine.
+//
+//   Vertex_Editor                         abre a tela de projetos
+//   Vertex_Editor C:/Jogos/MeuJogo        abre o projeto direto
+//   Vertex_Editor C:/Jogos/MeuJogo --scene Scenes/fase2.vscene
+//
+//   Vertex_Editor --tutorial                   (abre o tutorial; --guia Reacoes.md abre outro guia)
+//   Vertex_Editor C:/Jogos/MeuJogo --play      (ja abre jogando)
+//   Vertex_Editor C:/Jogos/MeuJogo --export C:/Saida/MeuJogo [--pack]   (exporta e fecha)
+//
+// Opcoes para testes automaticos:
+//   --frames N --screenshot arquivo.png --select NomeDoObjeto --focus Assets --assets Assets/Models --size 1600x900 --novsync
+//
+// Graficos: --vulkan / --gl / --auto (sem isso vale Editar > Preferencias; o padrao e Vulkan se der, senao OpenGL)
+
+#include "EditorApp.h"
+#include "Core/Version.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <iostream>
+#include <string>
+
+int main(int argc, char* argv[])
+{
+    VertexEditor::EditorApp::Options options;
+
+    for (int i = 1; i < argc; ++i)
+    {
+        const std::string argument = argv[i];
+        const bool hasValue = i + 1 < argc;
+
+        if (argument == "--scene" && hasValue)
+        {
+            options.scenePath = argv[++i];
+        }
+        else if (argument == "--frames" && hasValue)
+        {
+            options.frames = std::atoi(argv[++i]);
+        }
+        else if (argument == "--screenshot" && hasValue)
+        {
+            options.screenshotPath = argv[++i];
+        }
+        else if (argument == "--assets" && hasValue)
+        {
+            options.assetFolder = argv[++i];
+        }
+        else if (argument == "--focus" && hasValue)
+        {
+            options.focusWindow = argv[++i];
+        }
+        else if (argument == "--select" && hasValue)
+        {
+            options.selectName = argv[++i];
+        }
+        else if (argument == "--size" && hasValue)
+        {
+            int width = 0;
+            int height = 0;
+
+            if (std::sscanf(argv[++i], "%dx%d", &width, &height) == 2 && width > 320 && height > 240)
+            {
+                options.width = width;
+                options.height = height;
+            }
+        }
+        else if (argument == "--export" && hasValue)
+        {
+            options.exportFolder = argv[++i];
+            options.frames = 1;
+        }
+        else if (argument == "--pack")
+        {
+            options.exportPack = true;
+        }
+        else if (argument == "--play")
+        {
+            options.startPlay = true;
+        }
+        else if (Vertex::RHI::ParsePreferenceFlag(argv[i], options.graphics))
+        {
+            options.graphicsForced = true;
+        }
+        else if (argument == "--selftest")
+        {
+            options.selfTest = true;
+        }
+        else if (argument == "--novsync")
+        {
+            options.vsync = false;
+        }
+        else if (argument == "--help" || argument == "-h")
+        {
+            std::cout << "Uso: Vertex_Editor [pasta-do-projeto | Projeto.vproject] [--scene cena.vscene]\n";
+            return 0;
+        }
+        else if (argument == "--toque")
+        {
+            options.touch = true;
+        }
+        else if (argument == "--tutorial")
+        {
+            options.guide = "Tutorial.md";
+        }
+        else if (argument == "--guia" && hasValue)
+        {
+            options.guide = argv[++i];
+        }
+        else if (argument == "--pagina" && hasValue)
+        {
+            const std::string page = argv[++i];
+            options.hubPage = page == "novo" ? 1 : page == "aprender" ? 2 : 0;
+        }
+        else if (argument == "--version")
+        {
+            std::cout << "Vertex Editor " << Vertex::EngineVersion << "\n";
+            return 0;
+        }
+        else if (!argument.empty() && argument[0] != '-')
+        {
+            options.projectPath = argument;
+        }
+        else
+        {
+            std::cerr << "Opcao desconhecida: " << argument << "\n";
+        }
+    }
+
+    VertexEditor::EditorApp editor;
+
+    if (!editor.Initialize(options))
+    {
+        editor.Shutdown();
+        return 1;
+    }
+
+    editor.Run();
+
+    const int failures = editor.GetSelfTestFailures();
+    const int exitCode = editor.GetExitCode();
+    editor.Shutdown();
+
+    return failures != 0 ? 2 : exitCode;
+}

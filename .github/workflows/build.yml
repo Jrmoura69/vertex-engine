@@ -1,0 +1,151 @@
+# Compila, testa e empacota a Vertex Engine no Windows e no Linux.
+# Os pacotes ficam em "Artifacts" de cada execucao; numa tag v* (ex.: v0.9.0)
+# eles tambem vao para a pagina de Releases.
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    name: Linux (.deb e .tar.gz)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build glslang-tools spirv-tools \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev \
+            libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl1-mesa-dev libgl1-mesa-dev \
+            libasound2-dev libpulse-dev libdbus-1-dev libudev-dev \
+            xvfb mesa-vulkan-drivers
+
+      - name: Configurar
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compilar
+        run: cmake --build build
+
+      - name: Testes
+        working-directory: build/bin
+        run: xvfb-run -a ./Vertex_Tests
+
+      - name: Autoteste do editor (OpenGL e Vulkan por software)
+        working-directory: build/bin
+        run: |
+          mkdir -p "$RUNNER_TEMP/p1" "$RUNNER_TEMP/p2"
+          xvfb-run -a -s '-screen 0 1600x900x24' ./Vertex_Editor "$RUNNER_TEMP/p1" --selftest --gl
+          xvfb-run -a -s '-screen 0 1600x900x24' ./Vertex_Editor "$RUNNER_TEMP/p2" --selftest --vulkan
+
+      - name: Empacotar
+        working-directory: build
+        run: cpack
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VertexEngine-Linux
+          path: |
+            build/*.deb
+            build/*.tar.gz
+            build/*.sha256
+
+  windows:
+    name: Windows (instalador e .zip)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      # glslangValidator para o SPIR-V do Vulkan.
+      - name: Vulkan SDK
+        uses: jakoch/install-vulkan-sdk-action@v1
+        with:
+          vulkan_version: latest
+          install_runtime: false
+          cache: true
+          stripdown: true
+
+      - name: Configurar
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Compilar
+        run: cmake --build build --config Release --parallel
+
+      # A maquina do GitHub nao tem placa de video (sem OpenGL 3.3): os
+      # cenarios que desenham podem falhar la; o resultado fica no log.
+      - name: Testes
+        continue-on-error: true
+        working-directory: build/bin/Release
+        run: ./Vertex_Tests.exe
+
+      # O NSIS ja vem instalado na maquina windows-2022.
+      - name: Empacotar
+        working-directory: build
+        run: cpack -C Release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VertexEngine-Windows
+          path: |
+            build/*.exe
+            build/*.zip
+            build/*.sha256
+
+  android-teste:
+    name: Android (APK de teste, Java + C++)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # A maquina do GitHub ja tem o Android SDK em $ANDROID_HOME; aqui so
+      # entram as versoes que a Vertex usa (as do android-project do SDL 3.4.16).
+      - name: Pacotes do Android SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null
+          "$SDKM" --install "platform-tools" "build-tools;35.0.0" "platforms;android-35" "ndk;28.2.13676358"
+          CMAKE_PKG=$("$SDKM" --list 2>/dev/null | grep -oE 'cmake;[0-9]+\.[0-9]+\.[0-9]+' | sort -uV | tail -1)
+          "$SDKM" --install "$CMAKE_PKG"
+          echo "VERTEX_ANDROID_CMAKE=${CMAKE_PKG#cmake;}" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Compilar o APK
+        working-directory: Tools/android/teste-minimo
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew --no-daemon assembleDebug
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          unzip -l "$APK" | grep "lib/arm64-v8a/libvertexteste.so"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VertexTesteAndroid-apk
+          path: Tools/android/teste-minimo/app/build/outputs/apk/debug/app-debug.apk
+
+  release:
+    name: Publicar na pagina de Releases
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: pacotes
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: pacotes/*

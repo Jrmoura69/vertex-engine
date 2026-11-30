@@ -1,0 +1,858 @@
+{
+  "format": "vertex-scene",
+  "version": 1,
+  "environment": {
+    "background": [
+      0.16,
+      0.18,
+      0.26
+    ],
+    "ambient": [
+      0.16,
+      0.17,
+      0.22
+    ],
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "shadowCenter": [
+      0,
+      0,
+      -2
+    ],
+    "shadowRadius": 16
+  },
+  "camera": {
+    "position": [
+      0,
+      3,
+      9
+    ],
+    "rotation": [
+      -15,
+      0,
+      0
+    ],
+    "fov": 60,
+    "near": 0.1,
+    "far": 300
+  },
+  "sun": {
+    "direction": [
+      -0.5,
+      -1,
+      -0.3
+    ],
+    "color": [
+      0.85,
+      0.85,
+      1
+    ],
+    "intensity": 0.9
+  },
+  "objects": [
+    {
+      "name": "Chao",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "primitive": "plane",
+        "size": 40,
+        "uvRepeat": 8
+      },
+      "material": {
+        "color": [
+          0.42,
+          0.5,
+          0.4
+        ],
+        "metallic": 0,
+        "roughness": 0.9
+      },
+      "collider": {
+        "shape": "mesh"
+      },
+      "id": 1
+    },
+    {
+      "name": "Degrau1",
+      "transform": {
+        "position": [
+          4.0,
+          0.125,
+          -3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.125,
+          1.5
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.62,
+          0.6,
+          0.56
+        ],
+        "metallic": 0,
+        "roughness": 0.8
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "id": 2
+    },
+    {
+      "name": "Degrau2",
+      "transform": {
+        "position": [
+          4.8,
+          0.25,
+          -3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.25,
+          1.5
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.62,
+          0.6,
+          0.56
+        ],
+        "metallic": 0,
+        "roughness": 0.8
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "id": 3
+    },
+    {
+      "name": "Degrau3",
+      "transform": {
+        "position": [
+          5.6,
+          0.375,
+          -3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.375,
+          1.5
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.62,
+          0.6,
+          0.56
+        ],
+        "metallic": 0,
+        "roughness": 0.8
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "id": 4
+    },
+    {
+      "name": "Degrau4",
+      "transform": {
+        "position": [
+          6.4,
+          0.5,
+          -3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.5,
+          1.5
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.62,
+          0.6,
+          0.56
+        ],
+        "metallic": 0,
+        "roughness": 0.8
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "id": 5
+    },
+    {
+      "name": "Degrau5",
+      "transform": {
+        "position": [
+          7.2,
+          0.625,
+          -3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.625,
+          1.5
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.62,
+          0.6,
+          0.56
+        ],
+        "metallic": 0,
+        "roughness": 0.8
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "id": 6
+    },
+    {
+      "name": "Topo",
+      "transform": {
+        "position": [
+          9.6,
+          0.625,
+          -3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.6,
+          0.625,
+          1.5
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.62,
+          0.6,
+          0.56
+        ],
+        "metallic": 0,
+        "roughness": 0.8
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "id": 7
+    },
+    {
+      "name": "Rampa",
+      "transform": {
+        "position": [
+          -5,
+          0.9,
+          -5
+        ],
+        "rotation": [
+          -25,
+          0,
+          0
+        ],
+        "scale": [
+          1.5,
+          0.1,
+          2.2
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.55,
+          0.45,
+          0.35
+        ],
+        "metallic": 0,
+        "roughness": 0.8
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "id": 8
+    },
+    {
+      "name": "Mirante",
+      "transform": {
+        "position": [
+          -5,
+          0.9,
+          -8.9
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.5,
+          0.9,
+          1
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.55,
+          0.45,
+          0.35
+        ],
+        "metallic": 0,
+        "roughness": 0.8
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "id": 9
+    },
+    {
+      "name": "Caixa1",
+      "transform": {
+        "position": [
+          2,
+          0.3,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.7,
+          0.5,
+          0.25
+        ],
+        "metallic": 0,
+        "roughness": 0.7
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "body": {
+        "type": "dynamic",
+        "mass": 2,
+        "restitution": 0,
+        "friction": 0.6
+      },
+      "id": 10
+    },
+    {
+      "name": "Caixa2",
+      "transform": {
+        "position": [
+          2.7,
+          0.3,
+          2.4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.7,
+          0.5,
+          0.25
+        ],
+        "metallic": 0,
+        "roughness": 0.7
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "body": {
+        "type": "dynamic",
+        "mass": 2,
+        "restitution": 0,
+        "friction": 0.6
+      },
+      "id": 11
+    },
+    {
+      "name": "Caixa3",
+      "transform": {
+        "position": [
+          2.3,
+          0.9,
+          2.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.7,
+          0.5,
+          0.25
+        ],
+        "metallic": 0,
+        "roughness": 0.7
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "body": {
+        "type": "dynamic",
+        "mass": 2,
+        "restitution": 0,
+        "friction": 0.6
+      },
+      "id": 12
+    },
+    {
+      "name": "Coluna",
+      "transform": {
+        "position": [
+          -2,
+          1.5,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.5,
+          1.5,
+          0.5
+        ]
+      },
+      "mesh": {
+        "primitive": "sphere",
+        "segments": 24,
+        "rings": 12
+      },
+      "material": {
+        "color": [
+          0.8,
+          0.8,
+          0.85
+        ],
+        "metallic": 0,
+        "roughness": 0.4
+      },
+      "collider": {
+        "shape": "cylinder",
+        "radius": 1,
+        "halfHeight": 1
+      },
+      "id": 13
+    },
+    {
+      "name": "Lampada",
+      "transform": {
+        "position": [
+          6,
+          2.6,
+          -1.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "light": {
+        "type": "point",
+        "color": [
+          1,
+          0.7,
+          0.35
+        ],
+        "intensity": 10,
+        "range": 7
+      },
+      "id": 14
+    },
+    {
+      "name": "Holofote",
+      "transform": {
+        "position": [
+          -5,
+          4.5,
+          -9.5
+        ],
+        "rotation": [
+          55,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "light": {
+        "type": "spot",
+        "color": [
+          0.5,
+          0.7,
+          1
+        ],
+        "intensity": 30,
+        "range": 12,
+        "innerAngle": 18,
+        "outerAngle": 28
+      },
+      "id": 15
+    },
+    {
+      "name": "LuzCentro",
+      "transform": {
+        "position": [
+          0,
+          2,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "light": {
+        "type": "point",
+        "color": [
+          0.9,
+          0.4,
+          1
+        ],
+        "intensity": 4,
+        "range": 5
+      },
+      "id": 16
+    },
+    {
+      "name": "Jogador",
+      "transform": {
+        "position": [
+          0,
+          0.85,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "collider": {
+        "shape": "capsule",
+        "radius": 0.3,
+        "halfHeight": 0.5
+      },
+      "body": {
+        "type": "character",
+        "mass": 70,
+        "restitution": 0,
+        "friction": 0,
+        "stepHeight": 0.35,
+        "maxSlope": 50
+      },
+      "script": "Assets/Scripts/JogadorAnimado.lua",
+      "id": 17
+    },
+    {
+      "name": "HeroiModelo",
+      "transform": {
+        "position": [
+          0,
+          -0.8,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "animator": {
+        "model": "Assets/Models/boneco.glb",
+        "clip": "Idle"
+      },
+      "id": 18,
+      "parent": 17
+    },
+    {
+      "name": "HeroiModelo/Roupa",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "model": "Assets/Models/boneco.glb",
+        "part": "Roupa",
+        "partIndex": 0
+      },
+      "material": {
+        "color": [
+          1,
+          1,
+          1
+        ],
+        "metallic": 0,
+        "roughness": 0.65
+      },
+      "id": 19,
+      "parent": 18
+    },
+    {
+      "name": "HeroiModelo/Pele",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "model": "Assets/Models/boneco.glb",
+        "part": "Pele",
+        "partIndex": 1
+      },
+      "material": {
+        "color": [
+          1,
+          1,
+          1
+        ],
+        "metallic": 0,
+        "roughness": 0.65
+      },
+      "id": 20,
+      "parent": 18
+    },
+    {
+      "name": "Camera",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "script": "Assets/Scripts/CameraTerceiraPessoa.lua",
+      "properties": {
+        "distancia": 6.0,
+        "alturaOlhar": 0.6
+      },
+      "id": 21
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+ImGuizmo oficial (https://github.com/CedricGuillemet/ImGuizmo), branch master
+Versao: v1.92.5 WIP (cabecalho de ImGuizmo.h)
+So ImGuizmo.cpp/.h; os outros widgets do repositorio (sequencer, curvas...) nao sao usados.

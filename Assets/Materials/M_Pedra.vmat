@@ -1,0 +1,15 @@
+{
+  "format": "vertex-material",
+  "version": 1,
+  "material": {
+    "color": [
+      0.85,
+      0.85,
+      0.85
+    ],
+    "metallic": 0,
+    "roughness": 0.9,
+    "texture": "Assets/Textures/pedra.png",
+    "normalMap": "Assets/Textures/pedra_normal.png"
+  }
+}

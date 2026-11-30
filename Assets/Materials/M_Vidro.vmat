@@ -1,0 +1,15 @@
+{
+  "format": "vertex-material",
+  "version": 1,
+  "material": {
+    "color": [
+      0.7,
+      0.9,
+      1.0
+    ],
+    "metallic": 0,
+    "roughness": 0.05,
+    "opacity": 0.35,
+    "alphaMode": "blend"
+  }
+}

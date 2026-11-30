@@ -1,0 +1,7 @@
+# Opcoes de cada gerador do CPack (lido pelo cpack, nao pelo cmake).
+# .deb instala em /usr; o .tar.gz fica "copiar e rodar" (sem a pasta usr).
+if(CPACK_GENERATOR STREQUAL "DEB")
+    set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
+else()
+    set(CPACK_PACKAGING_INSTALL_PREFIX "")
+endif()

@@ -1,0 +1,288 @@
+{
+  "format": "vertex-scene",
+  "version": 1,
+  "environment": {
+    "background": [
+      0.2,
+      0.25,
+      0.4
+    ],
+    "ambient": [
+      0.34,
+      0.38,
+      0.46
+    ],
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "shadowCenter": [
+      0,
+      0,
+      0
+    ],
+    "shadowRadius": 10
+  },
+  "camera": {
+    "position": [
+      0,
+      4,
+      9
+    ],
+    "rotation": [
+      -18,
+      0,
+      0
+    ],
+    "fov": 60,
+    "near": 0.1,
+    "far": 500
+  },
+  "sun": {
+    "direction": [
+      -0.45,
+      -1,
+      -0.35
+    ],
+    "color": [
+      1,
+      0.96,
+      0.9
+    ],
+    "intensity": 2.6
+  },
+  "objects": [
+    {
+      "name": "Menu",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "script": "Assets/Scripts/Menu.lua",
+      "id": 1
+    },
+    {
+      "name": "Opcoes",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "script": "Assets/Scripts/Opcoes.lua",
+      "id": 2
+    },
+    {
+      "name": "Chao",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "primitive": "plane",
+        "size": 30,
+        "uvRepeat": 1
+      },
+      "material": {
+        "color": [
+          0.35,
+          0.42,
+          0.38
+        ],
+        "metallic": 0,
+        "roughness": 0.95
+      },
+      "id": 3
+    },
+    {
+      "name": "Enfeite",
+      "transform": {
+        "position": [
+          -2.5,
+          0.6,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.6,
+          0.6,
+          0.6
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.9,
+          0.45,
+          0.2
+        ],
+        "metallic": 0,
+        "roughness": 0.5
+      },
+      "rotationSpeed": [
+        0,
+        20,
+        0
+      ],
+      "id": 4
+    },
+    {
+      "name": "Enfeite",
+      "transform": {
+        "position": [
+          0,
+          0.8999999999999999,
+          -1.5
+        ],
+        "rotation": [
+          0,
+          25,
+          0
+        ],
+        "scale": [
+          0.6,
+          0.8999999999999999,
+          0.6
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.25,
+          0.5,
+          0.95
+        ],
+        "metallic": 0,
+        "roughness": 0.5
+      },
+      "rotationSpeed": [
+        0,
+        30,
+        0
+      ],
+      "id": 5
+    },
+    {
+      "name": "Enfeite",
+      "transform": {
+        "position": [
+          2.5,
+          1.2,
+          0.5
+        ],
+        "rotation": [
+          0,
+          50,
+          0
+        ],
+        "scale": [
+          0.6,
+          1.2,
+          0.6
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          1,
+          0.8,
+          0.15
+        ],
+        "metallic": 0,
+        "roughness": 0.5
+      },
+      "rotationSpeed": [
+        0,
+        40,
+        0
+      ],
+      "id": 6
+    },
+    {
+      "name": "Enfeite",
+      "transform": {
+        "position": [
+          0.5,
+          1.5,
+          2.2
+        ],
+        "rotation": [
+          0,
+          75,
+          0
+        ],
+        "scale": [
+          0.6,
+          1.5,
+          0.6
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.55,
+          0.25,
+          0.25
+        ],
+        "metallic": 0,
+        "roughness": 0.5
+      },
+      "rotationSpeed": [
+        0,
+        50,
+        0
+      ],
+      "id": 7
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+newmtl TorusMaterial
+Kd 1.0 1.0 1.0
+Ns 360
+map_Kd ../Textures/checker.png

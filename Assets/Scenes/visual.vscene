@@ -1,0 +1,1224 @@
+{
+  "format": "vertex-scene",
+  "version": 1,
+  "environment": {
+    "background": [
+      0.2,
+      0.22,
+      0.3
+    ],
+    "ambient": [
+      0.25,
+      0.22,
+      0.26
+    ],
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "shadowCenter": [
+      0,
+      0,
+      0
+    ],
+    "shadowRadius": 14,
+    "sky": {
+      "mode": "texture",
+      "texture": "Assets/Textures/ceu_tarde.png",
+      "intensity": 1.0,
+      "rotation": 0,
+      "reflections": true,
+      "top": [
+        0.22,
+        0.42,
+        0.78
+      ],
+      "horizon": [
+        0.72,
+        0.82,
+        0.92
+      ],
+      "ground": [
+        0.32,
+        0.3,
+        0.28
+      ],
+      "sunDisk": true
+    },
+    "fog": {
+      "enabled": true,
+      "color": [
+        0.75,
+        0.55,
+        0.45
+      ],
+      "start": 12,
+      "end": 60,
+      "affectsSky": false
+    },
+    "post": {
+      "exposure": 1.0,
+      "bloom": true,
+      "bloomThreshold": 1.0,
+      "bloomIntensity": 0.6,
+      "antiAliasing": true,
+      "contrast": 1.05,
+      "saturation": 1.1,
+      "tint": [
+        1,
+        0.97,
+        0.94
+      ],
+      "vignette": 0.35
+    }
+  },
+  "camera": {
+    "position": [
+      0,
+      3,
+      10
+    ],
+    "rotation": [
+      -12,
+      0,
+      0
+    ],
+    "fov": 60,
+    "near": 0.1,
+    "far": 300
+  },
+  "sun": {
+    "direction": [
+      -0.85,
+      -0.35,
+      0.4
+    ],
+    "color": [
+      1,
+      0.7,
+      0.45
+    ],
+    "intensity": 1.6
+  },
+  "objects": [
+    {
+      "name": "Chao",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "primitive": "plane",
+        "size": 40,
+        "uvRepeat": 1
+      },
+      "material": {
+        "color": [
+          0.55,
+          0.55,
+          0.55
+        ],
+        "metallic": 0,
+        "roughness": 0.85,
+        "texture": "Assets/Textures/tijolo_cor.png",
+        "normalMap": "Assets/Textures/tijolo_normal.png",
+        "tiling": [
+          14,
+          14
+        ]
+      },
+      "collider": {
+        "shape": "mesh"
+      },
+      "id": 1
+    },
+    {
+      "name": "Muro",
+      "transform": {
+        "position": [
+          0,
+          1.5,
+          -6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          6,
+          1.5,
+          0.3
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          1,
+          1,
+          1
+        ],
+        "metallic": 0,
+        "roughness": 0.8,
+        "texture": "Assets/Textures/tijolo_cor.png",
+        "normalMap": "Assets/Textures/tijolo_normal.png",
+        "tiling": [
+          3,
+          1.5
+        ]
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "id": 2
+    },
+    {
+      "name": "HolofoteMuro",
+      "transform": {
+        "position": [
+          -4.5,
+          4.2,
+          -2.5
+        ],
+        "rotation": [
+          40,
+          -50,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "light": {
+        "type": "spot",
+        "color": [
+          1,
+          0.85,
+          0.65
+        ],
+        "intensity": 40,
+        "range": 14,
+        "innerAngle": 20,
+        "outerAngle": 34,
+        "castShadows": true
+      },
+      "id": 3
+    },
+    {
+      "name": "Neon",
+      "transform": {
+        "position": [
+          1.8,
+          2.2,
+          -5.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.6,
+          0.06,
+          0.06
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.1,
+          0.1,
+          0.1
+        ],
+        "metallic": 0,
+        "roughness": 0.4,
+        "emission": [
+          0.2,
+          0.9,
+          1.0
+        ],
+        "emissionStrength": 6
+      },
+      "castShadows": false,
+      "id": 4
+    },
+    {
+      "name": "Neon2",
+      "transform": {
+        "position": [
+          1.8,
+          1.7,
+          -5.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.2,
+          0.06,
+          0.06
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.1,
+          0.1,
+          0.1
+        ],
+        "metallic": 0,
+        "roughness": 0.4,
+        "emission": [
+          1.0,
+          0.2,
+          0.6
+        ],
+        "emissionStrength": 6
+      },
+      "castShadows": false,
+      "id": 5
+    },
+    {
+      "name": "Vidro",
+      "transform": {
+        "position": [
+          -3,
+          1.2,
+          -1
+        ],
+        "rotation": [
+          0,
+          25,
+          0
+        ],
+        "scale": [
+          1.2,
+          1.2,
+          0.05
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.55,
+          0.75,
+          1.0
+        ],
+        "metallic": 0,
+        "roughness": 0.05,
+        "alphaMode": "blend",
+        "opacity": 0.35
+      },
+      "id": 6
+    },
+    {
+      "name": "VidroAmbar",
+      "transform": {
+        "position": [
+          -1.4,
+          1.0,
+          -1.6
+        ],
+        "rotation": [
+          0,
+          -10,
+          0
+        ],
+        "scale": [
+          0.8,
+          1.0,
+          0.05
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          1.0,
+          0.65,
+          0.2
+        ],
+        "metallic": 0,
+        "roughness": 0.05,
+        "alphaMode": "blend",
+        "opacity": 0.45
+      },
+      "id": 7
+    },
+    {
+      "name": "Grade",
+      "transform": {
+        "position": [
+          3.5,
+          1.2,
+          -2.5
+        ],
+        "rotation": [
+          90,
+          -30,
+          0
+        ],
+        "scale": [
+          1.2,
+          1,
+          1.2
+        ]
+      },
+      "mesh": {
+        "primitive": "plane",
+        "size": 2,
+        "uvRepeat": 2
+      },
+      "material": {
+        "color": [
+          1,
+          1,
+          1
+        ],
+        "metallic": 0.8,
+        "roughness": 0.5,
+        "texture": "Assets/Textures/grade.png",
+        "alphaMode": "cutout",
+        "alphaCutoff": 0.5,
+        "doubleSided": true
+      },
+      "id": 8
+    },
+    {
+      "name": "EsferaEspelho",
+      "transform": {
+        "position": [
+          -1.5,
+          0.6,
+          1.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.6,
+          0.6,
+          0.6
+        ]
+      },
+      "mesh": {
+        "primitive": "sphere",
+        "segments": 48,
+        "rings": 24
+      },
+      "material": {
+        "color": [
+          0.95,
+          0.95,
+          0.95
+        ],
+        "metallic": 1.0,
+        "roughness": 0.05
+      },
+      "collider": {
+        "shape": "sphere",
+        "radius": 1
+      },
+      "id": 9
+    },
+    {
+      "name": "EsferaOuro",
+      "transform": {
+        "position": [
+          0,
+          0.6,
+          1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.6,
+          0.6,
+          0.6
+        ]
+      },
+      "mesh": {
+        "primitive": "sphere",
+        "segments": 48,
+        "rings": 24
+      },
+      "material": {
+        "color": [
+          1.0,
+          0.78,
+          0.35
+        ],
+        "metallic": 1.0,
+        "roughness": 0.35
+      },
+      "collider": {
+        "shape": "sphere",
+        "radius": 1
+      },
+      "id": 10
+    },
+    {
+      "name": "EsferaPlastico",
+      "transform": {
+        "position": [
+          1.5,
+          0.6,
+          1.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.6,
+          0.6,
+          0.6
+        ]
+      },
+      "mesh": {
+        "primitive": "sphere",
+        "segments": 48,
+        "rings": 24
+      },
+      "material": {
+        "color": [
+          0.85,
+          0.2,
+          0.2
+        ],
+        "metallic": 0.0,
+        "roughness": 0.4
+      },
+      "collider": {
+        "shape": "sphere",
+        "radius": 1
+      },
+      "id": 11
+    },
+    {
+      "name": "Fogueira",
+      "transform": {
+        "position": [
+          4,
+          0,
+          1.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "id": 12
+    },
+    {
+      "name": "Lenha",
+      "transform": {
+        "position": [
+          0,
+          0.1,
+          0
+        ],
+        "rotation": [
+          0,
+          30,
+          0
+        ],
+        "scale": [
+          0.6,
+          0.08,
+          0.08
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.25,
+          0.15,
+          0.08
+        ],
+        "metallic": 0,
+        "roughness": 0.9
+      },
+      "id": 13,
+      "parent": 12
+    },
+    {
+      "name": "Lenha2",
+      "transform": {
+        "position": [
+          0,
+          0.1,
+          0
+        ],
+        "rotation": [
+          0,
+          -40,
+          0
+        ],
+        "scale": [
+          0.6,
+          0.08,
+          0.08
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.25,
+          0.15,
+          0.08
+        ],
+        "metallic": 0,
+        "roughness": 0.9
+      },
+      "id": 14,
+      "parent": 12
+    },
+    {
+      "name": "Fogo",
+      "transform": {
+        "position": [
+          0,
+          0.15,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "particles": {
+        "rate": 70,
+        "lifetime": [
+          0.5,
+          1.0
+        ],
+        "speed": [
+          0.8,
+          1.6
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "spread": 12,
+        "emitRadius": 0.2,
+        "gravity": [
+          0,
+          1.2,
+          0
+        ],
+        "size": [
+          0.55,
+          0.1
+        ],
+        "startColor": [
+          1,
+          0.75,
+          0.3
+        ],
+        "endColor": [
+          0.9,
+          0.15,
+          0.02
+        ],
+        "alpha": [
+          0.9,
+          0
+        ],
+        "brightness": 3,
+        "spin": 90,
+        "blend": "additive"
+      },
+      "id": 15,
+      "parent": 12
+    },
+    {
+      "name": "Fumaca",
+      "transform": {
+        "position": [
+          0,
+          0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "particles": {
+        "rate": 10,
+        "lifetime": [
+          2.5,
+          4
+        ],
+        "speed": [
+          0.4,
+          0.8
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "spread": 15,
+        "emitRadius": 0.25,
+        "gravity": [
+          0.15,
+          0.3,
+          0
+        ],
+        "drag": 0.3,
+        "size": [
+          0.5,
+          2.0
+        ],
+        "startColor": [
+          0.1,
+          0.1,
+          0.11
+        ],
+        "endColor": [
+          0.28,
+          0.28,
+          0.3
+        ],
+        "alpha": [
+          0.5,
+          0
+        ],
+        "spin": 30,
+        "blend": "alpha"
+      },
+      "id": 16,
+      "parent": 12
+    },
+    {
+      "name": "Faiscas",
+      "transform": {
+        "position": [
+          0,
+          0.3,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "particles": {
+        "rate": 12,
+        "lifetime": [
+          0.6,
+          1.2
+        ],
+        "speed": [
+          1.5,
+          3.5
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "spread": 30,
+        "emitRadius": 0.15,
+        "gravity": [
+          0,
+          -3,
+          0
+        ],
+        "size": [
+          0.05,
+          0.02
+        ],
+        "startColor": [
+          1,
+          0.85,
+          0.4
+        ],
+        "endColor": [
+          1,
+          0.4,
+          0.05
+        ],
+        "alpha": [
+          1,
+          0.5
+        ],
+        "brightness": 6,
+        "stretch": 0.04,
+        "blend": "additive"
+      },
+      "id": 17,
+      "parent": 12
+    },
+    {
+      "name": "LuzFogo",
+      "transform": {
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "light": {
+        "type": "point",
+        "color": [
+          1,
+          0.55,
+          0.2
+        ],
+        "intensity": 12,
+        "range": 8,
+        "castShadows": true
+      },
+      "id": 18,
+      "parent": 12
+    },
+    {
+      "name": "Caixa1",
+      "transform": {
+        "position": [
+          5.6,
+          0.35,
+          0.4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.35,
+          0.35,
+          0.35
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.6,
+          0.42,
+          0.22
+        ],
+        "metallic": 0,
+        "roughness": 0.75
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "body": {
+        "type": "dynamic",
+        "mass": 2,
+        "restitution": 0,
+        "friction": 0.6
+      },
+      "id": 19
+    },
+    {
+      "name": "Caixa2",
+      "transform": {
+        "position": [
+          2.6,
+          0.35,
+          2.8
+        ],
+        "rotation": [
+          0,
+          20,
+          0
+        ],
+        "scale": [
+          0.35,
+          0.35,
+          0.35
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.6,
+          0.42,
+          0.22
+        ],
+        "metallic": 0,
+        "roughness": 0.75
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "body": {
+        "type": "dynamic",
+        "mass": 2,
+        "restitution": 0,
+        "friction": 0.6
+      },
+      "id": 20
+    },
+    {
+      "name": "Caixa3",
+      "transform": {
+        "position": [
+          5.2,
+          0.35,
+          3.0
+        ],
+        "rotation": [
+          0,
+          40,
+          0
+        ],
+        "scale": [
+          0.35,
+          0.35,
+          0.35
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.6,
+          0.42,
+          0.22
+        ],
+        "metallic": 0,
+        "roughness": 0.75
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "body": {
+        "type": "dynamic",
+        "mass": 2,
+        "restitution": 0,
+        "friction": 0.6
+      },
+      "id": 21
+    },
+    {
+      "name": "Magia",
+      "transform": {
+        "position": [
+          -4,
+          1.0,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "particles": {
+        "rate": 30,
+        "lifetime": [
+          1,
+          1.8
+        ],
+        "speed": [
+          0.2,
+          0.6
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "spread": 180,
+        "emitRadius": 0.5,
+        "gravity": [
+          0,
+          0.6,
+          0
+        ],
+        "size": [
+          0.12,
+          0
+        ],
+        "startColor": [
+          0.5,
+          0.7,
+          1
+        ],
+        "endColor": [
+          0.9,
+          0.4,
+          1
+        ],
+        "alpha": [
+          1,
+          0
+        ],
+        "brightness": 4,
+        "blend": "additive"
+      },
+      "id": 22
+    },
+    {
+      "name": "Jogador",
+      "transform": {
+        "position": [
+          0,
+          0.85,
+          4.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "collider": {
+        "shape": "capsule",
+        "radius": 0.3,
+        "halfHeight": 0.5
+      },
+      "body": {
+        "type": "character",
+        "mass": 70,
+        "restitution": 0,
+        "friction": 0,
+        "stepHeight": 0.35,
+        "maxSlope": 50
+      },
+      "script": "Assets/Scripts/JogadorAnimado.lua",
+      "properties": {
+        "dica": "WASD anda, Espaco pula - chegue perto do fogo, do vidro e do neon"
+      },
+      "id": 23
+    },
+    {
+      "name": "HeroiModelo",
+      "transform": {
+        "position": [
+          0,
+          -0.8,
+          0
+        ],
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "animator": {
+        "model": "Assets/Models/boneco.glb",
+        "clip": "Idle"
+      },
+      "id": 24,
+      "parent": 23
+    },
+    {
+      "name": "HeroiModelo/Roupa",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "model": "Assets/Models/boneco.glb",
+        "part": "Roupa",
+        "partIndex": 0
+      },
+      "material": {
+        "color": [
+          1,
+          1,
+          1
+        ],
+        "metallic": 0,
+        "roughness": 0.65
+      },
+      "id": 25,
+      "parent": 24
+    },
+    {
+      "name": "HeroiModelo/Pele",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "model": "Assets/Models/boneco.glb",
+        "part": "Pele",
+        "partIndex": 1
+      },
+      "material": {
+        "color": [
+          1,
+          1,
+          1
+        ],
+        "metallic": 0,
+        "roughness": 0.65
+      },
+      "id": 26,
+      "parent": 24
+    },
+    {
+      "name": "Camera",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "script": "Assets/Scripts/CameraTerceiraPessoa.lua",
+      "properties": {
+        "distancia": 7.0,
+        "alturaOlhar": 0.8
+      },
+      "id": 27
+    }
+  ]
+}

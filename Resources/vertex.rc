@@ -1,0 +1,3 @@
+// Icone do Vertex_Editor.exe e do Vertex_Engine.exe (Windows).
+// Os jogos exportados recebem o icone do jogo na exportacao.
+IDI_VERTEX ICON "../Assets/Branding/vertex.ico"

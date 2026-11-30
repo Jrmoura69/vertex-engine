@@ -1,0 +1,18 @@
+// Projeto Android minimo de teste: Java + C++ (NDK/CMake), arm64-v8a.
+// Mesmas versoes do android-project do SDL 3.4.16 usado pela Vertex.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "VertexTesteAndroid"
+include ':app'

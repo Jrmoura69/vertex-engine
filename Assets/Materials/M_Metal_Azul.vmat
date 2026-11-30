@@ -1,0 +1,13 @@
+{
+  "format": "vertex-material",
+  "version": 1,
+  "material": {
+    "color": [
+      0.1,
+      0.45,
+      0.9
+    ],
+    "metallic": 0.9,
+    "roughness": 0.25
+  }
+}

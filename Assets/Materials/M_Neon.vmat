@@ -1,0 +1,19 @@
+{
+  "format": "vertex-material",
+  "version": 1,
+  "material": {
+    "color": [
+      1,
+      0.3,
+      0.6
+    ],
+    "metallic": 0,
+    "roughness": 0.4,
+    "emission": [
+      1,
+      0.3,
+      0.6
+    ],
+    "emissionStrength": 4
+  }
+}

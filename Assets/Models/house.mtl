@@ -1,0 +1,11 @@
+newmtl Walls
+Kd 0.86 0.80 0.68
+Ns 20
+
+newmtl Roof
+Kd 0.55 0.16 0.12
+Ns 90
+
+newmtl Door
+Kd 0.25 0.16 0.09
+Ns 250

@@ -1,0 +1,60 @@
+{
+  "format": "vertex-prefab",
+  "version": 1,
+  "objects": [
+    {
+      "id": 1,
+      "name": "Caixote",
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "mesh": {
+        "primitive": "cube"
+      },
+      "material": {
+        "color": [
+          0.62,
+          0.42,
+          0.22
+        ],
+        "metallic": 0,
+        "roughness": 0.8
+      },
+      "collider": {
+        "shape": "box",
+        "halfExtents": [
+          1,
+          1,
+          1
+        ]
+      },
+      "body": {
+        "type": "dynamic",
+        "mass": 1,
+        "restitution": 0.1,
+        "friction": 0.6
+      },
+      "behaviors": [
+        "ImpactSound"
+      ],
+      "properties": {
+        "volume": 0.5,
+        "pitch": 1.3
+      }
+    }
+  ]
+}

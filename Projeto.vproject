@@ -1,0 +1,15 @@
+{
+  "format": "vertex-project",
+  "version": 1,
+  "name": "Vertex",
+  "startScene": "Assets/Scenes/arena.vscene",
+  "game": {
+    "name": "Vertex",
+    "gameVersion": "1.0",
+    "width": 1280,
+    "height": 720,
+    "fullscreen": false,
+    "vsync": true,
+    "icon": ""
+  }
+}
