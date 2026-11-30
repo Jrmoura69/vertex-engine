@@ -206,6 +206,14 @@ namespace Vertex::RHI
                     fewTextures = info.maxTextureUnits < 21 || SDL_getenv("VERTEX_GLES_MINIMO") != nullptr;
                     std::cout << "OpenGL ES: " << info.maxTextureUnits << " texturas por shader"
                               << (fewTextures ? " (modo celular: sombra so em 2 lanternas e 2 faixas do sol)" : "") << "\n";
+
+                    // 100 ossos (400 vetores) nao cabem nos 256 vetores de uniform
+                    // do vertex shader da maioria dos celulares.
+                    GLint vertexVectors = 0;
+                    glGetIntegerv(0x8DFB /* GL_MAX_VERTEX_UNIFORM_VECTORS */, &vertexVectors);
+                    fewBones = vertexVectors < 512 || SDL_getenv("VERTEX_GLES_MINIMO") != nullptr;
+                    std::cout << "OpenGL ES: " << vertexVectors << " vetores de uniform no vertex shader"
+                              << (fewBones ? " (modo celular: ate 48 ossos por modelo)" : "") << "\n";
                 }
                 glGetIntegerv(GL_MAX_TEXTURE_SIZE, &value);
                 info.maxTextureSize = value;
@@ -496,8 +504,8 @@ namespace Vertex::RHI
             ProgramHandle CreateProgram(const char* vertexSource, const char* fragmentSource, const char* label, std::string& log) override
             {
                 log.clear();
-                const std::string vertexText = es ? ToES(vertexSource, fewTextures) : std::string();
-                const std::string fragmentText = es ? ToES(fragmentSource, fewTextures) : std::string();
+                const std::string vertexText = es ? ToES(vertexSource, fewTextures, fewBones) : std::string();
+                const std::string fragmentText = es ? ToES(fragmentSource, fewTextures, fewBones) : std::string();
                 const GLuint vs = Compile(GL_VERTEX_SHADER, es ? vertexText.c_str() : vertexSource, label, "vertex", log);
                 if (vs == 0) return {};
                 const GLuint fs = Compile(GL_FRAGMENT_SHADER, es ? fragmentText.c_str() : fragmentSource, label, "fragment", log);
@@ -776,7 +784,7 @@ namespace Vertex::RHI
         private:
             // "#version 330 core" -> "#version 300 es" + precisao (o ES nao tem
             // precisao padrao para float no fragmento nem para varios samplers).
-            static std::string ToES(const char* source, bool few)
+            static std::string ToES(const char* source, bool few, bool fewBonesOnly)
             {
                 std::string text = source ? source : "";
                 const size_t version = text.find("#version");
@@ -800,7 +808,8 @@ namespace Vertex::RHI
                     "precision highp sampler3D;\n"
                     "#define VERTEX_GLES 1\n";
                 // Muitos celulares so tem 16 texturas por shader (o PC tem 32).
-                return header + std::string(few ? "#define VERTEX_FEW_TEXTURES 1\n" : "") + text.substr(body);
+                return header + std::string(few ? "#define VERTEX_FEW_TEXTURES 1\n" : "") +
+                       std::string(fewBonesOnly ? "#define MAX_BONES 48\n" : "") + text.substr(body);
             }
 
             bool IsIndexBuffer(BufferHandle buffer) const
@@ -977,6 +986,7 @@ namespace Vertex::RHI
             std::unordered_map<std::uint32_t, std::vector<std::uint32_t>> indexCopies; // ES: copia dos indices (arame)
             std::unordered_map<std::uint32_t, GLuint> lineBuffers;                     // ES: indices das arestas
             bool fewTextures = false;      // ES: so 16 texturas por shader
+            bool fewBones = false;         // ES: 256 vetores de uniform no vertex shader
             bool floatTargets = true;      // ES: EXT_color_buffer_float
             bool borderClamp = true;       // ES: EXT_texture_border_clamp
             DeviceInfo info;

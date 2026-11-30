@@ -8,7 +8,11 @@ layout(location = 4) in vec4 aJoints;
 layout(location = 5) in vec4 aWeights;
 layout(location = 6) in mat4 aInstance;   // folhagem (6 a 9)
 
+// Celular (OpenGL ES com 256 vetores de uniform no vertex shader): o
+// backend define MAX_BONES 48 antes (Engine/RHI/OpenGL/GLDevice.cpp).
+#ifndef MAX_BONES
 #define MAX_BONES 100
+#endif
 uniform int uSkinned;
 uniform mat4 uBones[MAX_BONES];
 

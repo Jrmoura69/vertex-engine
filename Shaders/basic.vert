@@ -9,7 +9,11 @@ layout(location = 5) in vec4 aWeights;  // quanto cada osso puxa
 layout(location = 6) in mat4 aInstance; // folhagem: posicao de cada planta (6 a 9)
 
 // Animacao com esqueleto (tem que bater com Vertex::MaxBones).
+// Celular (OpenGL ES com 256 vetores de uniform no vertex shader): o
+// backend define MAX_BONES 48 antes (Engine/RHI/OpenGL/GLDevice.cpp).
+#ifndef MAX_BONES
 #define MAX_BONES 100
+#endif
 uniform int uSkinned;
 uniform mat4 uBones[MAX_BONES];
 
