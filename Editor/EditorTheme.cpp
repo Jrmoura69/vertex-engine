@@ -240,6 +240,9 @@ namespace VertexEditor
                 style.GrabMinSize = 22.0f;
                 style.TouchExtraPadding = ImVec2(4.0f, 4.0f);
                 style.DockingSeparatorSize = 6.0f;
+                // Dedo parado depois de tocar nao deve abrir dica toda hora.
+                style.HoverDelayShort = 0.6f;
+                style.HoverDelayNormal = 1.2f;
             }
             else
             {

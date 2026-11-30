@@ -228,19 +228,67 @@ namespace VertexEditor
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const ImVec2 winMin = ImGui::GetWindowPos();
         const ImVec2 winMax(winMin.x + ImGui::GetWindowWidth(), winMin.y + ImGui::GetWindowHeight());
-        const float sidebarWidth = 252.0f * scale;
         const float pad = 18.0f * scale;
 
-        DrawBackdrop(draw, ImVec2(winMin.x + sidebarWidth, winMin.y), winMax, scale);
+        // Tela estreita (celular em pe): sem barra lateral; abas no topo e
+        // tudo numa coluna que rola com o dedo.
+        const bool narrow = ImGui::GetWindowWidth() / scale < 760.0f;
+        const float scrollY = narrow ? ImGui::GetScrollY() : 0.0f;
+        const float top = winMin.y - scrollY;
+        const float sidebarWidth = narrow ? 0.0f : 252.0f * scale;
 
-        // ================= Barra lateral =================
-        draw->AddRectFilled(winMin, ImVec2(winMin.x + sidebarWidth, winMax.y), Theme::Panel);
-        draw->AddLine(ImVec2(winMin.x + sidebarWidth, winMin.y), ImVec2(winMin.x + sidebarWidth, winMax.y), Theme::Border);
+        DrawBackdrop(draw, ImVec2(winMin.x + sidebarWidth, winMin.y), winMax, scale);
 
         std::string toOpen;
         bool create = false;
         bool backToEditor = false;
+        float narrowTop = 0.0f;   // onde o conteudo comeca (abaixo das abas)
 
+        if (narrow)
+        {
+            // Topo: logo + nome, e as abas (Projetos | Novo | Aprender).
+            const float logoSize = 30.0f * scale;
+            const ImVec2 cursor(winMin.x + 14.0f * scale, top + 14.0f * scale);
+            if (Texture* logo = assets.LoadTexture(Vertex::FileSystem::ResolvePath("Assets/Branding/vertex_logo.png"), false))
+            {
+                draw->AddImage(static_cast<ImTextureID>(static_cast<std::uintptr_t>(logo->GetID())), cursor,
+                               ImVec2(cursor.x + logoSize, cursor.y + logoSize), ImVec2(0.0f, 1.0f), ImVec2(1.0f, 0.0f));
+            }
+            const float brandY = cursor.y + (logoSize - style.FontSizeBase * 1.15f) * 0.5f;
+            BoldText(draw, ImVec2(cursor.x + logoSize + 10.0f * scale, brandY), Theme::TextColor, "VERTEX", 1.15f);
+            BoldText(draw, ImVec2(cursor.x + logoSize + 10.0f * scale + BoldWidth("VERTEX ", 1.15f), brandY), Theme::Accent, "ENGINE", 1.15f);
+
+            float tabY = cursor.y + logoSize + 14.0f * scale;
+            const float tabGap = 6.0f * scale;
+            const float tabWidth = std::floor((winMax.x - winMin.x - 28.0f * scale - 2.0f * tabGap) / 3.0f);
+            struct Tab { const char* id; Theme::Icon icon; const char* label; int page; };
+            const Tab tabs[] = { { "##abaProjetos", Theme::Icon::Project, "Projetos", 0 }, { "##abaNovo", Theme::Icon::Plus, "Novo", 1 },
+                                 { "##abaAprender", Theme::Icon::Info, "Aprender", 2 } };
+            for (int i = 0; i < 3; ++i)
+            {
+                ImGui::SetCursorScreenPos(ImVec2(winMin.x + 14.0f * scale + i * (tabWidth + tabGap), tabY));
+                if (HubButton(tabs[i].id, tabs[i].icon, tabs[i].label, hubPage == tabs[i].page, scale, tabWidth)) hubPage = tabs[i].page;
+            }
+            tabY += 36.0f * scale + 10.0f * scale;
+
+            if (project.IsOpen())
+            {
+                ImGui::SetCursorScreenPos(ImVec2(winMin.x + 14.0f * scale, tabY));
+                if (HubButton("##voltarEditor", Theme::Icon::ArrowLeft, "Voltar ao editor", false, scale, winMax.x - winMin.x - 28.0f * scale)) backToEditor = true;
+                tabY += 36.0f * scale + 10.0f * scale;
+            }
+
+            draw->AddLine(ImVec2(winMin.x, tabY), ImVec2(winMax.x, tabY), Theme::Border);
+            narrowTop = tabY + 8.0f * scale;
+        }
+        else
+        {
+        // ================= Barra lateral =================
+        draw->AddRectFilled(winMin, ImVec2(winMin.x + sidebarWidth, winMax.y), Theme::Panel);
+        draw->AddLine(ImVec2(winMin.x + sidebarWidth, winMin.y), ImVec2(winMin.x + sidebarWidth, winMax.y), Theme::Border);
+        }
+
+        if (!narrow)
         {
             const float logoSize = 40.0f * scale;
             ImVec2 cursor(winMin.x + pad, winMin.y + 24.0f * scale);
@@ -298,16 +346,19 @@ namespace VertexEditor
         }
 
         // ================= Conteudo =================
-        const float contentX = winMin.x + sidebarWidth + 40.0f * scale;
-        const float contentRight = winMax.x - 40.0f * scale;
+        const float margin = narrow ? 14.0f * scale : 40.0f * scale;
+        const float contentX = winMin.x + sidebarWidth + margin;
+        const float contentRight = winMax.x - margin;
         const float contentWidth = contentRight - contentX;
-        float y = winMin.y + 34.0f * scale;
+        float y = narrow ? narrowTop + 8.0f * scale : top + 34.0f * scale;
 
         auto title = [&](const char* text, const std::string& subtitle)
         {
-            BoldText(draw, ImVec2(contentX, y), Theme::TextColor, text, 1.75f);
-            draw->AddText(ImVec2(contentX, y + style.FontSizeBase * 1.95f), Theme::Muted, subtitle.c_str());
-            y += style.FontSizeBase * 1.95f + ImGui::GetTextLineHeight() + 22.0f * scale;
+            BoldText(draw, ImVec2(contentX, y), Theme::TextColor, text, narrow ? 1.4f : 1.75f);
+            const float sub = style.FontSizeBase * (narrow ? 1.6f : 1.95f);
+            draw->AddText(nullptr, 0.0f, ImVec2(contentX, y + sub), Theme::Muted, subtitle.c_str(), nullptr, contentWidth);
+            const float lines = std::ceil(ImGui::CalcTextSize(subtitle.c_str(), nullptr, false, contentWidth).y / ImGui::GetTextLineHeight());
+            y += sub + ImGui::GetTextLineHeight() * std::max(lines, 1.0f) + (narrow ? 14.0f : 22.0f) * scale;
         };
 
         if (hubPage == 0)
@@ -328,8 +379,25 @@ namespace VertexEditor
                                          : std::to_string(total) + (total == 1 ? " projeto recente" : " projetos recentes"));
 
             // Acoes no canto: busca, abrir, novo.
+            if (narrow)
             {
-                const float headerY = winMin.y + 40.0f * scale;
+                // Celular: Abrir e Novo numa linha; a busca embaixo, larga.
+                const float half = std::floor((contentWidth - 10.0f * scale) * 0.5f);
+                ImGui::SetCursorScreenPos(ImVec2(contentX, y));
+                if (HubButton("##abrirN", Theme::Icon::FolderOpen, "Abrir pasta", false, scale, half)) ShowFileDialog(DialogKind::OpenProject);
+                ImGui::SetCursorScreenPos(ImVec2(contentX + half + 10.0f * scale, y));
+                if (HubButton("##novoN", Theme::Icon::Plus, "Novo projeto", true, scale, half)) hubPage = 1;
+                y += 36.0f * scale + 10.0f * scale;
+                if (total > 0)
+                {
+                    ImGui::SetCursorScreenPos(ImVec2(contentX, y));
+                    Theme::SearchField("##buscaProjeto", hubSearch, sizeof(hubSearch), "Buscar projeto...", contentWidth);
+                    y += ImGui::GetFrameHeight() + 12.0f * scale;
+                }
+            }
+            else
+            {
+                const float headerY = top + 40.0f * scale;
                 const float newWidth = ImGui::CalcTextSize("Novo projeto").x + 56.0f * scale;
                 const float openWidth = ImGui::CalcTextSize("Abrir").x + 56.0f * scale;
                 const float searchWidth = std::min(280.0f * scale, contentWidth * 0.3f);
@@ -373,7 +441,7 @@ namespace VertexEditor
             else
             {
                 // Cabecalho da lista.
-                const float timeColumn = 150.0f * scale;
+                const float timeColumn = (narrow ? 96.0f : 150.0f) * scale;
                 draw->AddText(ImVec2(contentX + 64.0f * scale, y), Theme::Muted, "NOME");
                 draw->AddText(ImVec2(contentRight - timeColumn, y), Theme::Muted, "MODIFICADO");
                 y += ImGui::GetTextLineHeight() + 8.0f * scale;
@@ -383,7 +451,7 @@ namespace VertexEditor
                 // Lista rolavel.
                 ImGui::SetCursorScreenPos(ImVec2(contentX, y));
                 ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-                ImGui::BeginChild("##listaProjetos", ImVec2(contentWidth, winMax.y - y - 24.0f * scale), ImGuiChildFlags_None,
+                ImGui::BeginChild("##listaProjetos", ImVec2(contentWidth, std::max(winMax.y - y - 24.0f * scale, 240.0f * scale)), ImGuiChildFlags_None,
                                   ImGuiWindowFlags_NoBackground);
                 ImDrawList* list = ImGui::GetWindowDrawList();
                 std::string toForget;
@@ -505,22 +573,26 @@ namespace VertexEditor
                 const float icon = 56.0f * scale;
                 Theme::DrawIcon(draw, Theme::Icon::Gamepad, ImVec2(min.x + 28.0f * scale, min.y + (height - icon) * 0.5f), icon, Theme::AccentBright);
                 const float tx = min.x + 28.0f * scale + icon + 24.0f * scale;
-                BoldText(draw, ImVec2(tx, min.y + 24.0f * scale), Theme::TextColor, "Tutorial: seu primeiro jogo", 1.3f);
-                draw->AddText(nullptr, 0.0f, ImVec2(tx, min.y + 24.0f * scale + style.FontSizeBase * 1.6f), Theme::Muted,
-                              "Cerca de uma hora, do projeto vazio ao jogo exportado: fase, física, script do jogador, moedas, som, menu e save.",
-                              nullptr, contentRight - tx - 260.0f * scale);
-                const float buttonWidth = 210.0f * scale;
-                ImGui::SetCursorScreenPos(ImVec2(max.x - buttonWidth - 24.0f * scale, min.y + (height - ImGui::GetFrameHeight() - 12.0f * scale) * 0.5f));
+                BoldText(draw, ImVec2(tx, min.y + 24.0f * scale), Theme::TextColor, narrow ? "Tutorial" : "Tutorial: seu primeiro jogo", 1.3f);
+                if (!narrow)
+                {
+                    draw->AddText(nullptr, 0.0f, ImVec2(tx, min.y + 24.0f * scale + style.FontSizeBase * 1.6f), Theme::Muted,
+                                  "Cerca de uma hora, do projeto vazio ao jogo exportado: fase, física, script do jogador, moedas, som, menu e save.",
+                                  nullptr, contentRight - tx - 260.0f * scale);
+                }
+                const float buttonWidth = narrow ? std::min(170.0f * scale, contentRight - tx - 16.0f * scale) : 210.0f * scale;
+                ImGui::SetCursorScreenPos(narrow ? ImVec2(tx, min.y + 24.0f * scale + style.FontSizeBase * 1.7f)
+                                                 : ImVec2(max.x - buttonWidth - 24.0f * scale, min.y + (height - ImGui::GetFrameHeight() - 12.0f * scale) * 0.5f));
                 if (HubButton("##tutorial", Theme::Icon::Play, "Começar o tutorial", true, scale, buttonWidth)) OpenGuide("Tutorial.md");
                 y = max.y + 26.0f * scale;
             }
 
             // Os guias, em colunas por grupo.
             const char* groups[] = { "Começar", "Sem programar", "Programar", "Mundo", "Projeto" };
-            const int columns = 3;
+            const int columns = narrow ? 1 : 3;
             const float gap = 18.0f * scale;
             const float columnWidth = std::floor((contentWidth - gap * (columns - 1)) / columns);
-            float columnY[columns] = { y, y, y };
+            float columnY[3] = { y, y, y };
             int column = 0;
 
             for (const char* group : groups)
@@ -564,6 +636,7 @@ namespace VertexEditor
                 // Proximo grupo na coluna mais curta.
                 column = static_cast<int>(std::min_element(columnY, columnY + columns) - columnY);
             }
+            y = *std::max_element(columnY, columnY + columns);
         }
         else
         {
@@ -571,15 +644,17 @@ namespace VertexEditor
             title("Novo projeto", "Escolha um modelo e onde salvar. Cada jogo fica numa pasta própria.");
 
             const std::vector<ProjectTemplate>& templates = ProjectTemplates();
-            const float panelWidth = std::min(340.0f * scale, contentWidth * 0.38f);
-            const float gridWidth = contentWidth - panelWidth - 28.0f * scale;
-            const float gap = 16.0f * scale;
+            // Celular: 2 colunas de cartoes menores e as configuracoes embaixo (rola).
+            const float panelWidth = narrow ? contentWidth : std::min(340.0f * scale, contentWidth * 0.38f);
+            const float gridWidth = narrow ? contentWidth : contentWidth - panelWidth - 28.0f * scale;
+            const float gap = (narrow ? 10.0f : 16.0f) * scale;
             // 2 colunas ate 4 modelos; mais que isso, 3 colunas (cabe tudo sem rolar).
-            const int columns = templates.size() > 4 ? 3 : 2;
+            const int columns = narrow ? 2 : (templates.size() > 4 ? 3 : 2);
             const int rows = (static_cast<int>(templates.size()) + columns - 1) / columns;
             const float cardWidth = std::floor((gridWidth - gap * (columns - 1)) / columns);
-            const float cardHeight = std::clamp((winMax.y - y - 40.0f * scale - gap * (rows - 1)) / rows, 150.0f * scale, 320.0f * scale);
-            const float bandHeight = cardHeight * (rows > 2 ? 0.48f : 0.55f);
+            const float cardHeight = narrow ? 118.0f * scale
+                                            : std::clamp((winMax.y - y - 40.0f * scale - gap * (rows - 1)) / rows, 150.0f * scale, 320.0f * scale);
+            const float bandHeight = cardHeight * (narrow ? 0.6f : (rows > 2 ? 0.48f : 0.55f));
             const float gridTop = y;
 
             for (int i = 0; i < static_cast<int>(templates.size()); ++i)
@@ -610,9 +685,12 @@ namespace VertexEditor
                 Theme::DrawIcon(draw, item.icon, ImVec2(min.x + (cardWidth - icon) * 0.5f, min.y + (bandHeight - icon) * 0.5f), icon,
                                 chosen ? IM_COL32(255, 255, 255, 255) : Theme::Silver);
 
-                BoldText(draw, ImVec2(min.x + 16.0f * scale, bandMax.y + 14.0f * scale), Theme::TextColor, item.name, 1.08f);
-                draw->AddText(nullptr, 0.0f, ImVec2(min.x + 16.0f * scale, bandMax.y + 20.0f * scale + style.FontSizeBase * 1.1f), Theme::Muted,
-                              item.description, nullptr, cardWidth - 32.0f * scale);
+                BoldText(draw, ImVec2(min.x + 12.0f * scale, bandMax.y + (narrow ? 10.0f : 14.0f) * scale), Theme::TextColor, item.name, narrow ? 1.0f : 1.08f);
+                if (!narrow)
+                {
+                    draw->AddText(nullptr, 0.0f, ImVec2(min.x + 16.0f * scale, bandMax.y + 20.0f * scale + style.FontSizeBase * 1.1f), Theme::Muted,
+                                  item.description, nullptr, cardWidth - 32.0f * scale);
+                }
 
                 draw->AddRect(min, max, chosen ? Theme::Accent : (hovered ? Theme::Muted : Theme::Border), rounding, 0, chosen ? 2.0f : 1.0f);
 
@@ -625,10 +703,11 @@ namespace VertexEditor
                 }
             }
 
-            // Painel da direita: nome, local, criar.
+            // Painel da direita (no celular, embaixo): nome, local, criar.
             {
-                const ImVec2 min(contentRight - panelWidth, gridTop);
-                const float panelHeight = rows * cardHeight + (rows - 1) * gap;
+                const float gridHeight = rows * cardHeight + (rows - 1) * gap;
+                const ImVec2 min(contentRight - panelWidth, narrow ? gridTop + gridHeight + 16.0f * scale : gridTop);
+                const float panelHeight = narrow ? 400.0f * scale : gridHeight;
                 const ImVec2 max(contentRight, min.y + panelHeight);
                 draw->AddRectFilled(min, max, WithAlpha(Theme::Panel, 0.94f), 12.0f * scale);
                 draw->AddRect(min, max, Theme::Border, 12.0f * scale);
@@ -684,7 +763,15 @@ namespace VertexEditor
                 ImGui::BeginDisabled(!nameOk);
                 if (HubButton("##criar", Theme::Icon::Plus, "Criar projeto", true, scale, inner)) create = true;
                 ImGui::EndDisabled();
+                y = max.y + 24.0f * scale;
             }
+        }
+
+        // Celular: o tamanho do conteudo (para rolar com o dedo ate o fim).
+        if (narrow)
+        {
+            ImGui::SetCursorScreenPos(ImVec2(winMin.x, std::max(y, top + ImGui::GetWindowHeight()) - 1.0f));
+            ImGui::Dummy(ImVec2(1.0f, 1.0f));
         }
 
         // Esc volta ao editor (se houver projeto aberto).

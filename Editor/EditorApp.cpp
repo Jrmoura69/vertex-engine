@@ -507,6 +507,7 @@ namespace VertexEditor
             }
 
             DrawPopups();
+            if (hubScreen) ApplyTouchScroll();   // Hub no celular: rolar com o dedo
             DrawPreferences();
             RunPendingPrefabActions();
 
