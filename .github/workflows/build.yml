@@ -164,8 +164,12 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
             -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_shared \
             -DVERTEX_VULKAN=OFF -DVERTEX_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
-          "$CMAKE_BIN/ninja" -C build-android -k 0 main 2>&1 | tee build-android.log | grep -E "error:|FAILED" | head -200
-          test "${PIPESTATUS[0]}" = 0
+          set +e
+          "$CMAKE_BIN/ninja" -C build-android -k 0 main > build-android.log 2>&1
+          status=$?
+          grep -E "error:|FAILED" build-android.log | head -300
+          tail -5 build-android.log
+          exit $status
 
       - name: Compilar o APK do editor (engine + editor em C++ para arm64-v8a)
         working-directory: android
