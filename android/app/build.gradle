@@ -18,7 +18,9 @@ android {
         versionCode 1
         versionName vertexVersion
         ndk {
-            abiFilters 'arm64-v8a'
+            // Celular: arm64-v8a. O emulador do teste no GitHub usa x86_64
+            // (./gradlew -PvertexAbis=x86_64 ...).
+            abiFilters(*(project.findProperty('vertexAbis') ?: 'arm64-v8a').split(','))
         }
         externalNativeBuild {
             cmake {

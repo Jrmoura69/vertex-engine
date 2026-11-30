@@ -210,6 +210,64 @@ jobs:
             O Android vai pedir para permitir "instalar apps desconhecidos" para o navegador/arquivos.
           files: VertexEditor-android.apk
 
+  android-emulador:
+    name: Android (abrir o editor num emulador)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Pacotes do Android SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null
+          "$SDKM" --install "platform-tools" "build-tools;35.0.0" "platforms;android-35" "ndk;28.2.13676358"
+          CMAKE_PKG=$("$SDKM" --list 2>/dev/null | grep -oE 'cmake;[0-9]+\.[0-9]+\.[0-9]+' | sort -uV | tail -1)
+          "$SDKM" --install "$CMAKE_PKG"
+          echo "VERTEX_ANDROID_CMAKE=${CMAKE_PKG#cmake;}" >> "$GITHUB_ENV"
+
+      # O emulador do GitHub e x86_64: o mesmo app compilado para x86_64.
+      - name: APK x86_64 (debug)
+        working-directory: android
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew --no-daemon assembleDebug -PvertexAbis=x86_64
+
+      - name: Ligar o KVM (emulador rapido)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Abrir o editor no emulador (Android 11, OpenGL ES por software)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash android/ci-emulador.sh android/app/build/outputs/apk/debug/app-debug.apk emulador
+
+      # Nomes das funcoes no rastro de uma queda (as .so com simbolos).
+      - name: Rastro da queda (ndk-stack)
+        if: always()
+        run: |
+          OBJ=$(find android/app/build/intermediates/cxx -type d -path "*obj/x86_64" | head -1)
+          if [ -n "$OBJ" ] && [ -f emulador/logcat.txt ]; then
+            "$ANDROID_HOME/ndk/28.2.13676358/ndk-stack" -sym "$OBJ" -dump emulador/logcat.txt | head -120 || true
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulador-android
+          path: emulador/
+
   release:
     name: Publicar na pagina de Releases
     if: startsWith(github.ref, 'refs/tags/v')

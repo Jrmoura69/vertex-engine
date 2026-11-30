@@ -21,7 +21,9 @@
 // Android: o SDL chama SDL_main (de dentro do app Java SDLActivity).
 #include <SDL3/SDL_main.h>
 #include <android/log.h>
+#include <fstream>
 #include <streambuf>
+#include <vector>
 
 namespace
 {
@@ -51,7 +53,21 @@ namespace
         {
             if (line.empty()) return;
             __android_log_write(priority, "Vertex", line.c_str());
+            if (Journal().is_open())
+            {
+                Journal() << line << std::endl;   // grava na hora: sobrevive a uma queda
+            }
             line.clear();
+        }
+
+    public:
+        // Diario da abertura (<memoria do app>/inicio.log): se o app cair
+        // antes de abrir, na proxima vez as ultimas linhas aparecem numa
+        // mensagem (sem PC nem adb para ver o motivo).
+        static std::ofstream& Journal()
+        {
+            static std::ofstream file;
+            return file;
         }
 
         int priority;
@@ -177,6 +193,27 @@ int main(int argc, char* argv[])
     static LogcatBuffer logErr(ANDROID_LOG_WARN);
     std::cout.rdbuf(&logOut);
     std::cerr.rdbuf(&logErr);
+
+    const std::string journalPath = std::string(SDL_GetAndroidInternalStoragePath() ? SDL_GetAndroidInternalStoragePath() : ".") + "/inicio.log";
+    {
+        // A abertura anterior caiu antes de terminar? Mostra o que ela disse.
+        std::ifstream previous(journalPath);
+        std::vector<std::string> lines;
+        bool started = false;
+        for (std::string l; std::getline(previous, l);)
+        {
+            if (l.rfind("### iniciado", 0) == 0) started = true;
+            lines.push_back(l);
+        }
+        if (!lines.empty() && !started)
+        {
+            std::string text = "Na ultima vez o Vertex Editor fechou antes de abrir. As ultimas mensagens foram:\n\n";
+            for (size_t i = lines.size() > 25 ? lines.size() - 25 : 0; i < lines.size(); ++i) text += lines[i] + "\n";
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "Vertex Editor", text.c_str(), nullptr);
+        }
+    }
+    LogcatBuffer::Journal().open(journalPath, std::ios::trunc);
+    std::cout << "Vertex Editor " << Vertex::EngineVersion << " (Android) abrindo\n";
 #endif
 
     // Android: copia Shaders/Assets/docs de dentro do APK na primeira vez.
@@ -195,6 +232,10 @@ int main(int argc, char* argv[])
         editor.Shutdown();
         return 1;
     }
+
+#if defined(__ANDROID__)
+    std::cout << "### iniciado\n";
+#endif
 
     editor.Run();
 
