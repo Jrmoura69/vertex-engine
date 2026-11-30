@@ -222,6 +222,7 @@ namespace Vertex::RHI
                 // Criar/enviar textura nao mexe nas unidades do desenho.
                 GLint combined = 0;
                 glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS_, &combined);
+                info.maxCombinedTextureUnits = combined;
                 scratchUnit = static_cast<unsigned int>(std::max(combined, 2) - 1);
 
                 // Filtro anisotropico (padrao no 4.6; extensao em quase todas as placas).

@@ -223,7 +223,8 @@ namespace Vertex::RHI
     {
         std::string version;             // ex.: "4.5 (Core Profile) Mesa 25.0"
         std::string device;              // ex.: "llvmpipe (LLVM 20.1.2, 256 bits)"
-        int maxTextureUnits = 16;
+        int maxTextureUnits = 16;          // texturas por shader (fragment)
+        int maxCombinedTextureUnits = 32;  // unidades de textura que existem (os numeros usados no BindTexture)
         int maxTextureSize = 4096;
         float maxAnisotropy = 1.0f;
     };

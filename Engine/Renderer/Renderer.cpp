@@ -97,9 +97,10 @@ bool Renderer::Initialize(SDL_Window* newWindow, RHI::Backend backend)
 
     SetVSync(true);
 
-    // Terreno pintado usa as unidades de textura ate a 16.
-    const int textureUnits = GPU().GetInfo().maxTextureUnits;
-    terrainArraysSupported = textureUnits >= 17;
+    // Terreno pintado usa as unidades de textura ate a 18 (e o numero da
+    // unidade, nao quantas o shader usa: no celular o shader fica com 16).
+    const int textureUnits = GPU().GetInfo().maxCombinedTextureUnits;
+    terrainArraysSupported = textureUnits >= 19;
 
     if (!terrainArraysSupported)
     {

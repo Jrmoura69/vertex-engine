@@ -82,6 +82,7 @@ namespace Vertex::RHI::Vulkan
         info.version = "Vulkan " + VersionText(properties.apiVersion);
         info.device = std::string(properties.deviceName) + " (" + context.GetInfo().deviceType + ")";
         info.maxTextureUnits = TextureUnits;
+        info.maxCombinedTextureUnits = TextureUnits;
         info.maxTextureSize = static_cast<int>(properties.limits.maxImageDimension2D);
         info.maxAnisotropy = features.samplerAnisotropy ? properties.limits.maxSamplerAnisotropy : 1.0f;
 
