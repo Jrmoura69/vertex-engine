@@ -3229,7 +3229,7 @@ int main(){
   }
   { // 43. RHI: o renderizador fala com a placa por uma camada so (OpenGL 3.3 e OpenGL ES 3.0, o do celular)
     const int before = fails;
-    namespace R = Vertex::RHI;
+    namespace R = ::Vertex::RHI;
     for (R::Backend backend : { R::Backend::OpenGL, R::Backend::OpenGLES }) {
       CHECK(!R::IsReady());
       { Texture semPlaca; CHECK(!semPlaca.CreateSolidColor(255, 0, 0)); }                 // sem dispositivo: falha sem travar
@@ -3357,7 +3357,7 @@ int main(){
   { // 44. Vulkan, etapa 1: shaders em SPIR-V com reflexao, e instancia/placa/device/memoria pelo volk + VMA
     const int before = fails;
 #ifdef VERTEX_VULKAN
-    namespace R = Vertex::RHI;
+    namespace R = ::Vertex::RHI;
     // ---- leitor da reflexao (texto do glslang -q) ----
     {
       const char* texto =
@@ -3405,7 +3405,7 @@ int main(){
       CHECK(basic.blockBinding == 0 && outline.blockBinding == 0 && outline.FindSampler("uMask")->binding == 1);   // bloco no 0, texturas do 1 em diante
     }
     // ---- Vulkan de verdade ----
-    namespace VK = Vertex::RHI::Vulkan;
+    namespace VK = ::Vertex::RHI::Vulkan;
     CHECK(SDL_InitSubSystem(SDL_INIT_VIDEO));
     {
       // Maquina sem Vulkan (driver apontando para nada): falha limpa, com o motivo.
@@ -3456,8 +3456,8 @@ int main(){
   { // 45. Vulkan, etapa 2: a mesma cena desenhada pelo OpenGL e pelo Vulkan, comparada pixel a pixel
     const int before = fails;
 #ifdef VERTEX_VULKAN
-    namespace R = Vertex::RHI;
-    namespace VK = Vertex::RHI::Vulkan;
+    namespace R = ::Vertex::RHI;
+    namespace VK = ::Vertex::RHI::Vulkan;
     struct Cena {
       std::vector<unsigned char> imagem, tela;                                              // RGBA, linha 0 = baixo
       int telaW = 0, telaH = 0, programas = 0, pipelines = 0, quadros = 0, validacao = -1;
@@ -3680,7 +3680,7 @@ int main(){
   { // 46. Vulkan, etapa 3: o renderizador completo (o jogo de verdade) no OpenGL e no Vulkan, mesma imagem
     const int before = fails;
 #ifdef VERTEX_VULKAN
-    namespace R = Vertex::RHI;
+    namespace R = ::Vertex::RHI;
     namespace fs = std::filesystem;
     // Por ultimo: o Engine faz SDL_Quit ao fechar.
     SDL_setenv_unsafe("VERTEX_FIXED_TIME", "1", 1);                                         // cada frame = 1/60 s nos dois
@@ -4100,7 +4100,7 @@ int main(){
   }
   { // 52. OpenGL ES 3.0 (celular): escolha, arame com linhas, pixels RGB/Red, profundidade, borda; o jogo igual ao OpenGL
     const int before = fails;
-    namespace R = Vertex::RHI;
+    namespace R = ::Vertex::RHI;
     namespace fs = std::filesystem;
     R::Preference pref = R::Preference::Auto;
     CHECK(R::ParsePreferenceFlag("--gles", pref) && pref == R::Preference::OpenGLES && std::string(R::PreferenceName(pref)) == "OpenGL ES");
