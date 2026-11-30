@@ -137,6 +137,8 @@ jobs:
   android-editor:
     name: Android (APK do Vertex Editor)
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -187,6 +189,26 @@ jobs:
         with:
           name: VertexEditor-Android-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+
+      # Baixar direto no celular: a pre-release "android-dev" sempre tem o
+      # APK do ultimo push na main (github.com/<voce>/vertex-engine/releases).
+      - name: APK na pre-release android-dev
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: cp android/app/build/outputs/apk/release/app-release.apk VertexEditor-android.apk
+
+      - uses: softprops/action-gh-release@v2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          tag_name: android-dev
+          name: Vertex Editor para Android (versao de teste)
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          body: |
+            APK do Vertex Editor gerado automaticamente a partir do commit ${{ github.sha }}.
+            Instale no celular (Android 7 ou mais novo, 64 bits): baixe o VertexEditor-android.apk e abra.
+            O Android vai pedir para permitir "instalar apps desconhecidos" para o navegador/arquivos.
+          files: VertexEditor-android.apk
 
   release:
     name: Publicar na pagina de Releases
